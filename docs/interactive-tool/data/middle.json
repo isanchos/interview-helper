@@ -1,0 +1,1755 @@
+{
+  "title": "Java Technical Interview Guide — Middle Level (TE06)",
+  "level": "Middle",
+  "filename": "02-middle-guide.md",
+  "duration": "~78 min",
+  "phases": [
+    {
+      "id": "phase-1",
+      "title": "OPENING & ICE-BREAKERS (5 min)",
+      "type": "ice_breakers",
+      "items": [
+        {
+          "id": "icebreaker-1",
+          "kind": "ice_breaker",
+          "question": "Tell me about the project you're currently working on — what's the architecture and what's your role?",
+          "purpose": "Understand real-world context, assess how well they understand the system they work in.",
+          "interviewerTip": "Listen for whether they can describe the architecture clearly (layers, communication style, deployment). Vague answers like \"we build web apps\" are a weak signal."
+        },
+        {
+          "id": "icebreaker-2",
+          "kind": "ice_breaker",
+          "question": "What's the most technically challenging problem you've solved in the last six months?",
+          "purpose": "Assess problem-solving depth and technical ambition.",
+          "interviewerTip": "Follow up with \"How did you arrive at that solution?\" to see if it was deliberate or accidental."
+        },
+        {
+          "id": "icebreaker-3",
+          "kind": "ice_breaker",
+          "question": "How does your team handle code reviews — what do you typically look for when reviewing a colleague's PR?",
+          "purpose": "Gauge collaboration maturity and code quality awareness.",
+          "interviewerTip": "Strong candidates mention readability, correctness, test coverage, and design. Weak candidates say \"I just check if it compiles.\""
+        },
+        {
+          "id": "icebreaker-4",
+          "kind": "ice_breaker",
+          "question": "Which Spring modules or libraries do you use most, and which one do you feel most confident in?",
+          "purpose": "Anchor the technical conversation to familiar territory and set expectations for follow-up depth.",
+          "interviewerTip": "Use this to decide whether to go deeper on Spring Data, Security, or Batch in Phase 2."
+        },
+        {
+          "id": "icebreaker-5",
+          "kind": "ice_breaker",
+          "question": "Is there anything about your current tech stack or team practices that you'd like to change if you could?",
+          "purpose": "Reveal critical thinking, intellectual ownership, and communication style.",
+          "interviewerTip": "Look for constructive answers with reasoning. Purely negative responses without suggestions are a yellow flag."
+        }
+      ]
+    },
+    {
+      "id": "phase-2",
+      "title": "TECHNICAL DEEP DIVE (50 min)",
+      "type": "technical",
+      "blocks": [
+        {
+          "id": "java-core",
+          "title": "Java Core",
+          "obligation": "Mandatory",
+          "expected": "Average",
+          "timeBudget": "10 min",
+          "sessionQuestionCount": 5,
+          "questions": [
+            {
+              "id": "java-core-q1",
+              "kind": "technical_question",
+              "question": "What is the difference between ArrayList and LinkedList? When would you use each?",
+              "group": "collections",
+              "complexity": 2,
+              "sourceOrder": 1,
+              "modelAnswer": "ArrayList is backed by a dynamic array, so random access by index is O(1) and appending is usually fast. LinkedList is backed by linked nodes, so insertions and removals at the ends are cheap, but random access is O(n) because it must traverse nodes. In most real-world Java applications, ArrayList is the default choice because it is cache-friendly and has lower per-element overhead. LinkedList is only useful when you truly do frequent inserts or removals at both ends, and even then ArrayDeque is often the better option.",
+              "followUps": [
+                "What is the difference between ArrayList and ArrayDeque?",
+                "How does ArrayList resize itself when capacity is exceeded?"
+              ],
+              "strongSignals": [
+                "- Knows ArrayList is usually the default collection for lists in application code."
+              ],
+              "weakSignals": [
+                "- Recommends LinkedList for general-purpose use without justification."
+              ]
+            },
+            {
+              "id": "java-core-q2",
+              "kind": "technical_question",
+              "question": "What is the difference between HashMap and TreeMap? When would you use each?",
+              "group": "collections",
+              "complexity": 2,
+              "sourceOrder": 2,
+              "modelAnswer": "HashMap is a hash-table-based map with O(1) average-time get/put/remove operations and no guaranteed ordering. TreeMap is backed by a red-black tree, so get/put/remove are O(log n), but keys are always sorted according to natural order or a Comparator. Use HashMap when you care about fast lookup and key order does not matter. Use TreeMap when you need sorted iteration, range queries, or operations like headMap, tailMap, and subMap. LinkedHashMap sits in the middle by preserving insertion order while keeping near-HashMap performance.",
+              "followUps": [
+                "What is the time complexity of HashMap operations in the worst case?",
+                "What is the difference between HashMap and LinkedHashMap?"
+              ],
+              "strongSignals": [
+                "- Knows TreeMap is sorted and supports range queries."
+              ],
+              "weakSignals": [
+                "- Cannot explain what ordering TreeMap provides."
+              ]
+            },
+            {
+              "id": "java-core-q3",
+              "kind": "technical_question",
+              "question": "How do you create a truly immutable class in Java? Walk me through all the rules.",
+              "group": "oop",
+              "complexity": 2,
+              "sourceOrder": 3,
+              "modelAnswer": "To create a truly immutable class, make the class final so it cannot be subclassed, make all fields private and final, initialize them only in the constructor, and provide no setters. If a field refers to a mutable object such as a Date, List, or array, you must do defensive copying both when accepting it in the constructor and when returning it from getters. Immutability matters because it simplifies reasoning, avoids accidental shared-state bugs, and makes objects inherently thread-safe as long as their construction is safe.",
+              "followUps": [
+                "If your immutable class has a List<String> field, how should the constructor and getter handle it?",
+                "Why does making the class final matter for immutability?"
+              ],
+              "strongSignals": [
+                "- Mentions defensive copying as the most important rule for mutable fields."
+              ],
+              "weakSignals": [
+                "- Thinks final fields alone are enough."
+              ]
+            },
+            {
+              "id": "java-core-q4",
+              "kind": "technical_question",
+              "question": "What is the difference between Comparable and Comparator? When would you use each?",
+              "group": "collections",
+              "complexity": 2,
+              "sourceOrder": 4,
+              "modelAnswer": "Comparable defines a type's natural ordering by having the class itself implement compareTo. Comparator defines an external ordering strategy and is useful when you need multiple sort orders or cannot modify the target class. Use Comparable when there is one obvious default sort order, such as String or LocalDate. Use Comparator when you want to sort Person by last name, salary, or age depending on context. In modern Java, Comparator.comparing and thenComparing make it easy to compose complex sorting logic.",
+              "followUps": [
+                "What do negative, zero, and positive return values mean in compareTo?",
+                "How would you sort a list of Person objects by last name and then first name in Java 8+?"
+              ],
+              "strongSignals": [
+                "- Clearly distinguishes natural ordering from external ordering."
+              ],
+              "weakSignals": [
+                "- Treats Comparable and Comparator as interchangeable with no nuance."
+              ]
+            },
+            {
+              "id": "java-core-q5",
+              "kind": "technical_question",
+              "question": "Explain the difference between `<? super E>` and `<? extends E>` in Java generics. When would you use each?",
+              "group": "generics",
+              "complexity": 3,
+              "sourceOrder": 5,
+              "modelAnswer": "`<? extends E>` means the collection produces values of type E or its subtypes, so it is safe to read E values from it, but not safe to add arbitrary E instances to it because the exact subtype is unknown. `<? super E>` means the collection can consume E values because it is typed as E or one of its supertypes, but reading from it only guarantees Object. The usual mnemonic is PECS: Producer Extends, Consumer Super. This shows up in APIs like Collections.copy, where the source produces values and the destination consumes them.",
+              "followUps": [
+                "Can you write a method signature that copies all elements from one list into another using PECS?",
+                "Why can't you safely call add on a List<? extends Number>?"
+              ],
+              "strongSignals": [
+                "- Uses the PECS rule correctly and explains why it works."
+              ],
+              "weakSignals": [
+                "- Mixes up extends and super."
+              ]
+            },
+            {
+              "id": "java-core-q6",
+              "kind": "technical_question",
+              "question": "Explain how `collect`, `map`, `filter`, and `reduce` work in Java Streams. What is the difference between intermediate and terminal operations?",
+              "group": "functional",
+              "complexity": 3,
+              "sourceOrder": 6,
+              "modelAnswer": "In a stream pipeline, intermediate operations like map and filter transform the stream description and are lazy, meaning they do not execute until a terminal operation is called. map transforms each element one-to-one, filter keeps only matching elements, reduce combines all elements into one value, and collect accumulates elements into a result container such as a List, Map, or grouped structure. Terminal operations such as collect, reduce, count, and forEach trigger the actual traversal. This design enables composition and optimizations such as short-circuiting.",
+              "followUps": [
+                "What is the difference between map and flatMap?",
+                "When would you use reduce instead of collect?"
+              ],
+              "strongSignals": [
+                "- Knows that map and filter are lazy intermediate operations."
+              ],
+              "weakSignals": [
+                "- Thinks map or filter executes immediately."
+              ]
+            },
+            {
+              "id": "java-core-q7",
+              "kind": "technical_question",
+              "question": "What is the difference between synchronized and ReentrantLock? When would you use one over the other?",
+              "group": "concurrency",
+              "complexity": 3,
+              "sourceOrder": 7,
+              "modelAnswer": "synchronized is the built-in Java monitor mechanism. It is simple to use and automatically releases the lock when execution exits the synchronized block or method, even if an exception occurs. ReentrantLock is an explicit lock implementation from java.util.concurrent that requires manual unlock in a finally block, but it offers extra features such as tryLock, lockInterruptibly, fairness policies, and multiple Condition variables. Use synchronized for straightforward mutual exclusion. Use ReentrantLock when you need timed lock acquisition, interruptible waits, or more advanced coordination patterns.",
+              "followUps": [
+                "What is a Condition and when would you use it?",
+                "What happens if you forget to unlock a ReentrantLock?"
+              ],
+              "strongSignals": [
+                "- Mentions try-finally as mandatory with ReentrantLock."
+              ],
+              "weakSignals": [
+                "- Always uses synchronized because it is the only thing they know."
+              ]
+            },
+            {
+              "id": "java-core-q8",
+              "kind": "technical_question",
+              "question": "What is a Stream pipeline in Java 8+? Explain lazy evaluation.",
+              "group": "functional",
+              "complexity": 3,
+              "sourceOrder": 8,
+              "modelAnswer": "A stream pipeline consists of a source, zero or more intermediate operations, and one terminal operation. Intermediate operations like filter, map, and sorted are lazy: they describe work but do not run immediately. The stream is only traversed when a terminal operation such as collect, count, or findFirst is called. Lazy evaluation matters because it allows short-circuit behavior and avoids unnecessary work. For example, if you filter a stream and call findFirst, processing stops at the first matching element rather than scanning the entire collection.",
+              "followUps": [
+                "What is the difference between map and flatMap in a stream pipeline?",
+                "What are the performance considerations for parallel streams?"
+              ],
+              "strongSignals": [
+                "- Explains that streams are single-use and cannot be reused after a terminal operation."
+              ],
+              "weakSignals": [
+                "- Thinks every intermediate operation runs immediately."
+              ]
+            },
+            {
+              "id": "java-core-q9",
+              "kind": "technical_question",
+              "question": "What is the String pool in Java? What does `intern()` do and when is it useful?",
+              "group": "jvm",
+              "complexity": 3,
+              "sourceOrder": 9,
+              "modelAnswer": "The String pool is a JVM-managed area that stores canonical string instances for literals and interned strings so identical values can share the same object. String literals such as \"hello\" are typically pooled automatically, while `new String(\"hello\")` creates a distinct object. Calling intern returns the canonical pooled reference for that value and can reduce duplicate string storage in some high-repetition workloads. It is useful only in specific memory-sensitive scenarios; overusing it can increase pressure on the JVM's internal string storage and make memory behavior worse rather than better.",
+              "followUps": [
+                "What does `\"hello\" == \"hello\"` return, and why? What about `new String(\"hello\") == new String(\"hello\")`?",
+                "What are the risks of overusing `intern()`?"
+              ],
+              "strongSignals": [
+                "- Distinguishes pooled literals from objects created with new String."
+              ],
+              "weakSignals": [
+                "- Thinks == always compares string content."
+              ]
+            },
+            {
+              "id": "java-core-q10",
+              "kind": "technical_question",
+              "question": "How does the Java Garbage Collector work? What are the main GC algorithms?",
+              "group": "jvm",
+              "complexity": 4,
+              "sourceOrder": 10,
+              "modelAnswer": "Java GC is based on the idea that most objects die young, so the heap is usually divided into generations. Short-lived objects are allocated in the young generation, where minor GCs are relatively frequent and cheap. Objects that survive enough collections are promoted to the old generation, where major or mixed collections are more expensive. Common collectors include Serial, Parallel, G1, ZGC, and Shenandoah. G1 is the general-purpose default for many workloads, while ZGC and Shenandoah target low-latency use cases with very short pauses. In production, tuning heap sizing and allocation patterns usually matters more than switching collectors blindly.",
+              "followUps": [
+                "What is a stop-the-world pause and why is it a problem for latency-sensitive systems?",
+                "How would you diagnose a GC issue in production?"
+              ],
+              "strongSignals": [
+                "- Explains the generational hypothesis clearly."
+              ],
+              "weakSignals": [
+                "- Cannot explain young vs old generation at all."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "frameworks-spring",
+          "title": "Frameworks & Spring",
+          "obligation": "Mandatory",
+          "expected": "Average",
+          "timeBudget": "8 min",
+          "sessionQuestionCount": 4,
+          "questions": [
+            {
+              "id": "frameworks-spring-q1",
+              "kind": "technical_question",
+              "question": "What is dependency injection, and why is constructor injection usually preferred over field injection in Spring?",
+              "group": "di",
+              "complexity": 2,
+              "sourceOrder": 1,
+              "modelAnswer": "Dependency injection means an object receives the collaborators it needs from the framework rather than creating them itself. In Spring, constructor injection is usually preferred because it makes required dependencies explicit, enables immutable fields, works well with unit tests, and prevents partially initialized beans. Field injection is shorter, but it hides dependencies, makes testing harder, and can encourage poor design. Setter injection is useful only for optional dependencies or rare reconfiguration cases.",
+              "followUps": [
+                "When would setter injection still make sense?",
+                "How does constructor injection improve testability?"
+              ],
+              "strongSignals": [
+                "- Treats constructor injection as the default for required dependencies."
+              ],
+              "weakSignals": [
+                "- Prefers field injection only because it is shorter."
+              ]
+            },
+            {
+              "id": "frameworks-spring-q2",
+              "kind": "technical_question",
+              "question": "What is the difference between `@Component`, `@Service`, `@Repository`, and `@Controller`?",
+              "group": "spring-boot",
+              "complexity": 2,
+              "sourceOrder": 2,
+              "modelAnswer": "All four annotations are specializations of `@Component` and make the class eligible for component scanning. The main difference is intent and framework behavior. `@Service` marks business logic, `@Repository` marks the persistence layer and enables exception translation into Spring's DataAccessException hierarchy, and `@Controller` marks MVC request handlers. `@RestController` is effectively `@Controller` plus `@ResponseBody`. Using the most specific stereotype makes the codebase easier to understand and allows Spring to apply layer-specific behavior where relevant.",
+              "followUps": [
+                "What additional behavior does `@Repository` provide beyond `@Component`?",
+                "What is the difference between `@Controller` and `@RestController`?"
+              ],
+              "strongSignals": [
+                "- Knows exception translation is the important functional difference for `@Repository`."
+              ],
+              "weakSignals": [
+                "- Says they are all identical in every way."
+              ]
+            },
+            {
+              "id": "frameworks-spring-q3",
+              "kind": "technical_question",
+              "question": "Describe the lifecycle of a Spring bean. What hooks are available to run code at initialization and destruction?",
+              "group": "di",
+              "complexity": 2,
+              "sourceOrder": 3,
+              "modelAnswer": "A typical singleton bean is instantiated, dependencies are injected, bean post-processors run, initialization callbacks are invoked, and then the bean becomes ready for use. At shutdown, destruction callbacks are triggered for eligible bean scopes such as singleton. Common hooks include `@PostConstruct`, `InitializingBean.afterPropertiesSet`, custom `initMethod`, `@PreDestroy`, `DisposableBean.destroy`, and custom `destroyMethod`. BeanPostProcessor works at the container level and can modify many beans, while `@PostConstruct` applies to one bean instance.",
+              "followUps": [
+                "What is the difference between `@PostConstruct` and constructor-based initialization?",
+                "Why is `BeanPostProcessor` more powerful than `@PostConstruct`?"
+              ],
+              "strongSignals": [
+                "- Knows the lifecycle order at a useful high level."
+              ],
+              "weakSignals": [
+                "- Only knows `@PostConstruct` and nothing else."
+              ]
+            },
+            {
+              "id": "frameworks-spring-q4",
+              "kind": "technical_question",
+              "question": "Explain `@Transactional` — what does it do, what are propagation levels, and what isolation levels do you know?",
+              "group": "data",
+              "complexity": 3,
+              "sourceOrder": 4,
+              "modelAnswer": "`@Transactional` tells Spring to wrap a method in a transaction boundary, usually through a proxy. Propagation controls how a method behaves when another transaction already exists. For example, REQUIRED joins the existing transaction or creates a new one, while REQUIRES_NEW suspends the current one and starts a separate transaction. Isolation controls visibility between concurrent transactions and affects problems like dirty reads, non-repeatable reads, and phantom reads. A crucial pitfall is self-invocation: calling a transactional method from another method in the same class bypasses the proxy and can prevent the annotation from taking effect.",
+              "followUps": [
+                "Why does self-invocation break `@Transactional` in proxy-based Spring setups?",
+                "What does Spring roll back on by default, and how can you change it?"
+              ],
+              "strongSignals": [
+                "- Knows at least REQUIRED and REQUIRES_NEW with real use cases."
+              ],
+              "weakSignals": [
+                "- Uses `@Transactional` everywhere without understanding its scope."
+              ]
+            },
+            {
+              "id": "frameworks-spring-q5",
+              "kind": "technical_question",
+              "question": "How does Spring Boot autoconfiguration work?",
+              "group": "spring-boot",
+              "complexity": 3,
+              "sourceOrder": 5,
+              "modelAnswer": "Spring Boot autoconfiguration looks for configuration classes published by Boot and starters, then activates them conditionally based on the classpath, environment properties, and existing beans. Those configuration classes use annotations such as `@ConditionalOnClass`, `@ConditionalOnMissingBean`, and `@ConditionalOnProperty` to decide whether to create beans. This is why adding a starter dependency can automatically create infrastructure like a DataSource, Jackson ObjectMapper, or MVC configuration. The key idea is convention over configuration with the ability to override Boot's defaults by defining your own beans or excluding a specific autoconfiguration.",
+              "followUps": [
+                "How do you disable a specific autoconfiguration class?",
+                "What does `@ConditionalOnMissingBean` protect you from?"
+              ],
+              "strongSignals": [
+                "- Can name at least a couple of `@ConditionalOn...` annotations."
+              ],
+              "weakSignals": [
+                "- Cannot explain any mechanism behind autoconfiguration."
+              ]
+            },
+            {
+              "id": "frameworks-spring-q6",
+              "kind": "technical_question",
+              "question": "What is the N+1 query problem in JPA and how do you fix it?",
+              "group": "data",
+              "complexity": 3,
+              "sourceOrder": 6,
+              "modelAnswer": "The N+1 problem happens when you load a collection of parent entities and then trigger one additional query per parent to load related data. For example, loading 100 orders and then accessing `order.getItems()` in a loop can generate 101 queries total. Common fixes include JPQL `JOIN FETCH`, `@EntityGraph`, batch fetching, and DTO projections when you only need selected fields. The best default is usually `FetchType.LAZY` with explicit fetch strategies for the use case you are handling, rather than switching everything to EAGER.",
+              "followUps": [
+                "How would you detect an N+1 issue in a test or local environment?",
+                "What is the difference between `JOIN FETCH` and `@EntityGraph`?"
+              ],
+              "strongSignals": [
+                "- Knows multiple mitigation strategies, not just one."
+              ],
+              "weakSignals": [
+                "- Solves everything by changing associations to EAGER."
+              ]
+            },
+            {
+              "id": "frameworks-spring-q7",
+              "kind": "technical_question",
+              "question": "How does Spring Security authentication work at a high level?",
+              "group": "security",
+              "complexity": 3,
+              "sourceOrder": 7,
+              "modelAnswer": "Spring Security processes requests through a filter chain. For username-password login, a filter extracts credentials and hands them to an AuthenticationManager, which delegates to one or more AuthenticationProvider implementations. A provider may load the user through UserDetailsService, compare the password using a PasswordEncoder, and on success create an Authentication object. That object is stored in the SecurityContext for the rest of the request. Authentication answers \"who are you,\" while authorization answers \"what are you allowed to do\" using roles, authorities, or method security rules.",
+              "followUps": [
+                "What is the SecurityContext and where is it stored during a request?",
+                "What is the difference between authentication and authorization?"
+              ],
+              "strongSignals": [
+                "- Can describe the filter chain at a useful high level."
+              ],
+              "weakSignals": [
+                "- Treats Spring Security as a black box with no flow understanding."
+              ]
+            },
+            {
+              "id": "frameworks-spring-q8",
+              "kind": "technical_question",
+              "question": "How do you handle exceptions globally in a Spring Boot REST API?",
+              "group": "rest",
+              "complexity": 3,
+              "sourceOrder": 8,
+              "modelAnswer": "The usual approach is `@ControllerAdvice` or `@RestControllerAdvice` with `@ExceptionHandler` methods that convert exceptions into consistent HTTP responses. This avoids repeating try-catch blocks in every controller and lets you centralize logging, error mapping, and validation handling. A good error response contains structured fields such as timestamp, status, message, and path. Validation exceptions like MethodArgumentNotValidException should return field-level details, while unexpected server errors should be logged but should not leak stack traces to clients.",
+              "followUps": [
+                "What is the difference between `@ControllerAdvice` and `@RestControllerAdvice`?",
+                "How do you return detailed validation errors for `@Valid` request bodies?"
+              ],
+              "strongSignals": [
+                "- Uses centralized exception handling instead of repeating logic in controllers."
+              ],
+              "weakSignals": [
+                "- Handles every exception separately inside controller methods."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "data-storages",
+          "title": "Data Storages",
+          "obligation": "Mandatory",
+          "expected": "Average",
+          "timeBudget": "8 min",
+          "sessionQuestionCount": 4,
+          "questions": [
+            {
+              "id": "data-storages-q1",
+              "kind": "technical_question",
+              "question": "What are SQL indexes and how do they improve query performance?",
+              "group": "relational",
+              "complexity": 2,
+              "sourceOrder": 1,
+              "modelAnswer": "An index is a data structure, usually a B-tree, that helps the database locate matching rows efficiently instead of scanning the whole table. Indexes can drastically speed up reads for columns used in WHERE clauses, JOINs, ORDER BY, and sometimes GROUP BY operations. They also support uniqueness constraints when defined as unique indexes. The trade-off is that writes become slower because INSERT, UPDATE, and DELETE operations must also maintain the index. Good indexing comes from real query patterns and execution-plan analysis, not from indexing every column by default.",
+              "followUps": [
+                "What is the leftmost prefix rule for a composite index?",
+                "What is the difference between clustered and non-clustered indexes?"
+              ],
+              "strongSignals": [
+                "- Mentions EXPLAIN or EXPLAIN ANALYZE as part of the workflow."
+              ],
+              "weakSignals": [
+                "- Wants to add indexes everywhere with no measurement."
+              ]
+            },
+            {
+              "id": "data-storages-q2",
+              "kind": "technical_question",
+              "question": "Explain ACID properties. Give a real-world example for each.",
+              "group": "transactions",
+              "complexity": 2,
+              "sourceOrder": 2,
+              "modelAnswer": "Atomicity means a transaction succeeds completely or rolls back completely; a money transfer should not debit one account without crediting the other. Consistency means the database moves from one valid state to another, respecting constraints such as foreign keys and unique rules. Isolation means concurrent transactions should not interfere in ways that violate correctness, such as two buyers successfully reserving the same final item. Durability means once a transaction commits, the data should survive crashes or restarts. ACID is especially important in systems where correctness matters more than raw write throughput.",
+              "followUps": [
+                "Which ACID property is most often weakened in distributed NoSQL systems, and why?",
+                "What is the difference between ACID and BASE?"
+              ],
+              "strongSignals": [
+                "- Gives concrete examples instead of just definitions."
+              ],
+              "weakSignals": [
+                "- Can only recite the acronym."
+              ]
+            },
+            {
+              "id": "data-storages-q3",
+              "kind": "technical_question",
+              "question": "Explain the difference between INNER JOIN, LEFT JOIN, RIGHT JOIN, and FULL OUTER JOIN.",
+              "group": "relational",
+              "complexity": 2,
+              "sourceOrder": 3,
+              "modelAnswer": "INNER JOIN returns only rows that have matching keys on both sides. LEFT JOIN returns every row from the left table and matching rows from the right table, filling unmatched right-side columns with NULL. RIGHT JOIN does the mirror image for the right table. FULL OUTER JOIN returns all rows from both sides, using NULLs where no match exists. In practice, INNER JOIN and LEFT JOIN are the most common, while RIGHT JOIN is often rewritten as LEFT JOIN for readability and FULL OUTER JOIN is not supported natively by every database.",
+              "followUps": [
+                "How would you find all customers who have never placed an order using a LEFT JOIN?",
+                "What is a CROSS JOIN and when is it useful?"
+              ],
+              "strongSignals": [
+                "- Can explain JOIN results with a concrete example, not just memorized terms."
+              ],
+              "weakSignals": [
+                "- Confuses INNER JOIN with LEFT JOIN."
+              ]
+            },
+            {
+              "id": "data-storages-q4",
+              "kind": "technical_question",
+              "question": "What is normalization, and when would you intentionally denormalize a relational schema?",
+              "group": "relational",
+              "complexity": 3,
+              "sourceOrder": 4,
+              "modelAnswer": "Normalization is the process of structuring relational data to reduce redundancy and update anomalies, usually by splitting data into related tables with clear keys and relationships. For example, instead of duplicating customer address data in every order row, you store customer and order information separately. Denormalization is sometimes intentional when read performance or query simplicity matters more than perfect normalization, such as precomputed reporting tables, search indexes, or read-heavy analytics views. The trade-off is duplicated data and more complex write paths to keep those copies consistent.",
+              "followUps": [
+                "What kinds of anomalies does normalization help prevent?",
+                "What risks do you introduce when you denormalize?"
+              ],
+              "strongSignals": [
+                "- Understands the goal of reducing redundancy and update anomalies."
+              ],
+              "weakSignals": [
+                "- Thinks more tables always means better design."
+              ]
+            },
+            {
+              "id": "data-storages-q5",
+              "kind": "technical_question",
+              "question": "What are database transaction isolation levels? What problems do they prevent?",
+              "group": "transactions",
+              "complexity": 3,
+              "sourceOrder": 5,
+              "modelAnswer": "Isolation levels determine how visible one transaction's changes are to others while both are in progress. The classic anomalies are dirty reads, non-repeatable reads, and phantom reads. READ UNCOMMITTED is the weakest and may allow dirty reads, READ COMMITTED prevents dirty reads, REPEATABLE READ also prevents non-repeatable reads, and SERIALIZABLE is the strictest, preventing the common anomalies at the cost of reduced concurrency. The right level depends on the use case: stronger isolation improves correctness guarantees but can reduce throughput and increase locking or retries.",
+              "followUps": [
+                "What is the default isolation level in PostgreSQL?",
+                "When would you use optimistic locking instead of a stricter isolation level?"
+              ],
+              "strongSignals": [
+                "- Can name the three classic anomalies and map them to isolation levels."
+              ],
+              "weakSignals": [
+                "- Cannot name any isolation level beyond SERIALIZABLE."
+              ]
+            },
+            {
+              "id": "data-storages-q6",
+              "kind": "technical_question",
+              "question": "What is the N+1 problem in ORM? How do you detect and solve it?",
+              "group": "relational",
+              "complexity": 3,
+              "sourceOrder": 6,
+              "modelAnswer": "The N+1 problem occurs when loading a set of entities triggers one extra query per entity to load related data, causing a query explosion. A common example is loading a page of orders and then lazily loading customer or line-item data in a loop. You can detect it by enabling SQL logging, using Hibernate statistics, or counting queries in tests with tooling such as p6spy or datasource-proxy. Solutions include explicit fetch joins, entity graphs, batch fetching, and DTO projections when you do not need full entities.",
+              "followUps": [
+                "Why is `FetchType.LAZY` still usually the better default?",
+                "What is the difference between `JOIN FETCH` and `@EntityGraph`?"
+              ],
+              "strongSignals": [
+                "- Gives a concrete example of how N+1 shows up in application code."
+              ],
+              "weakSignals": [
+                "- Thinks making everything EAGER solves ORM performance."
+              ]
+            },
+            {
+              "id": "data-storages-q7",
+              "kind": "technical_question",
+              "question": "When would you use Redis? What are its key data structures?",
+              "group": "nosql",
+              "complexity": 3,
+              "sourceOrder": 7,
+              "modelAnswer": "Redis is commonly used for caching, session storage, rate limiting, distributed locks, leaderboards, and lightweight messaging patterns. It is an in-memory data store, so it is very fast but constrained by available RAM and by the durability strategy you choose. Core data structures include strings, hashes, lists, sets, and sorted sets. Strings are great for cached blobs and counters, hashes for object-like field maps, lists for queue-style patterns, sets for unique membership, and sorted sets for rankings or score-based ordering.",
+              "followUps": [
+                "How would you implement a fixed-window rate limiter with Redis?",
+                "What is the difference between Redis RDB snapshots and AOF persistence?"
+              ],
+              "strongSignals": [
+                "- Knows more than one Redis use case besides \"cache.\""
+              ],
+              "weakSignals": [
+                "- Only knows Redis as a vague buzzword."
+              ]
+            },
+            {
+              "id": "data-storages-q8",
+              "kind": "technical_question",
+              "question": "What caching strategies exist? Explain cache-aside, write-through, and write-behind.",
+              "group": "caching",
+              "complexity": 3,
+              "sourceOrder": 8,
+              "modelAnswer": "Cache-aside means the application reads from cache first and, on a miss, loads from the database and then populates the cache. It is the most common approach because it is simple and works well for read-heavy systems. Write-through updates the cache and backing store synchronously, which keeps cache and database aligned but adds write latency. Write-behind updates the cache first and writes to the database asynchronously, which makes writes fast but risks data loss or inconsistency if the async write fails. Other important concepts include TTL-based invalidation, explicit eviction, and cache stampede prevention.",
+              "followUps": [
+                "What is cache stampede and how do you prevent it?",
+                "When is write-behind caching risky?"
+              ],
+              "strongSignals": [
+                "- Can compare consistency, latency, and failure-mode trade-offs across strategies."
+              ],
+              "weakSignals": [
+                "- Only knows one caching pattern."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "architecture-design",
+          "title": "Software Architecture & Design",
+          "obligation": "Mandatory",
+          "expected": "Average",
+          "timeBudget": "7 min",
+          "sessionQuestionCount": 4,
+          "questions": [
+            {
+              "id": "architecture-design-q1",
+              "kind": "technical_question",
+              "question": "What are the SOLID principles? Give an example of each.",
+              "group": "principles",
+              "complexity": 2,
+              "sourceOrder": 1,
+              "modelAnswer": "SOLID stands for Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation, and Dependency Inversion. SRP means a class should have one reason to change, such as separating user registration from email sending. OCP means behavior should be extended via new implementations rather than changing stable code, such as adding a new payment strategy class. LSP means subclasses must honor the expectations of the base type. ISP says prefer small focused interfaces over large \"god interfaces,\" and DIP says depend on abstractions instead of concrete implementations. SOLID is a useful guide, but applying it mechanically can overcomplicate simple code.",
+              "followUps": [
+                "Give an example of the Open/Closed Principle in a Spring application.",
+                "Why does a Liskov Substitution Principle violation matter in practice?"
+              ],
+              "strongSignals": [
+                "- Gives concrete examples rather than just expanding the acronym."
+              ],
+              "weakSignals": [
+                "- Can recite the letters but not explain them."
+              ]
+            },
+            {
+              "id": "architecture-design-q2",
+              "kind": "technical_question",
+              "question": "What is the difference between a design pattern and an architectural pattern? Give examples.",
+              "group": "patterns",
+              "complexity": 3,
+              "sourceOrder": 2,
+              "modelAnswer": "A design pattern is a reusable solution to a recurring code-level design problem inside a component or module. Examples include Strategy, Factory, Builder, and Observer. An architectural pattern is a higher-level way of organizing whole applications or major subsystems, such as layered architecture, MVC, event-driven systems, or microservices. Design patterns help shape classes and collaborations inside a system; architectural patterns shape the system's overall structure and communication model.",
+              "followUps": [
+                "Explain the Strategy pattern with a practical Java example.",
+                "What is the difference between Factory Method and Abstract Factory?"
+              ],
+              "strongSignals": [
+                "- Clearly separates code-level concerns from system-level structure."
+              ],
+              "weakSignals": [
+                "- Confuses design and architectural patterns."
+              ]
+            },
+            {
+              "id": "architecture-design-q3",
+              "kind": "technical_question",
+              "question": "Describe the Observer, Strategy, and Factory patterns. When would you use each?",
+              "group": "patterns",
+              "complexity": 3,
+              "sourceOrder": 3,
+              "modelAnswer": "Observer is for one-to-many notification when one object changes state and interested listeners should react, such as UI events or domain events. Strategy encapsulates interchangeable algorithms behind a common interface, which is useful when business rules vary by context, such as pricing or discount calculation. Factory centralizes object creation so callers do not need to know concrete implementation details, which is helpful when creation depends on configuration or runtime state. These patterns are useful because they reduce coupling and make extension easier, but they should only be introduced when they simplify a real problem.",
+              "followUps": [
+                "How is Strategy better than a long if-else chain?",
+                "Can you give a Spring example of Observer or Factory in practice?"
+              ],
+              "strongSignals": [
+                "- Explains the intent and use case for each pattern."
+              ],
+              "weakSignals": [
+                "- Can name the patterns but cannot explain when to use them."
+              ]
+            },
+            {
+              "id": "architecture-design-q4",
+              "kind": "technical_question",
+              "question": "Explain the MVC pattern. How does it map to a typical Spring MVC application?",
+              "group": "patterns",
+              "complexity": 3,
+              "sourceOrder": 4,
+              "modelAnswer": "MVC separates concerns into Model, View, and Controller. The controller accepts requests and coordinates work, the model represents application data and business logic, and the view renders the response. In Spring MVC, controllers are classes annotated with `@Controller` or `@RestController`, business logic typically lives in services, persistence lives in repositories, and the DispatcherServlet acts as the front controller routing requests through the framework. In a REST API, the \"view\" is often the serialized JSON response rather than an HTML template.",
+              "followUps": [
+                "What is the role of `DispatcherServlet` in Spring MVC?",
+                "How does `@RestController` change the response flow compared with `@Controller`?"
+              ],
+              "strongSignals": [
+                "- Maps the abstract MVC pattern to concrete Spring concepts."
+              ],
+              "weakSignals": [
+                "- Thinks MVC only matters for HTML applications."
+              ]
+            },
+            {
+              "id": "architecture-design-q5",
+              "kind": "technical_question",
+              "question": "When would you choose microservices over a monolith? What trade-offs do you accept?",
+              "group": "distributed",
+              "complexity": 3,
+              "sourceOrder": 5,
+              "modelAnswer": "A monolith is usually the better default for small teams and early-stage systems because it is simpler to develop, test, deploy, and observe. Microservices become attractive when independent scaling, team ownership boundaries, deployment independence, or very different runtime characteristics justify the added complexity. The trade-offs include network failures, higher operational overhead, distributed tracing needs, eventual consistency, more complicated testing, and more complex deployment automation. A modular monolith is often a strong intermediate step before splitting into separate services.",
+              "followUps": [
+                "What is a distributed monolith anti-pattern?",
+                "What are the trade-offs of synchronous vs asynchronous service communication?"
+              ],
+              "strongSignals": [
+                "- Does not treat microservices as automatically superior."
+              ],
+              "weakSignals": [
+                "- Thinks microservices are just \"what modern systems use.\""
+              ]
+            },
+            {
+              "id": "architecture-design-q6",
+              "kind": "technical_question",
+              "question": "What is eventual consistency? When is it acceptable vs when do you need strong consistency?",
+              "group": "distributed",
+              "complexity": 3,
+              "sourceOrder": 6,
+              "modelAnswer": "Eventual consistency means a distributed system may temporarily return stale data, but if updates stop, all replicas or downstream systems will converge to the same state over time. It is acceptable for use cases like search indexing, analytics dashboards, recommendation systems, or approximate counters where short-lived staleness is tolerable. Strong consistency is necessary when stale reads create serious business risk, such as payments, inventory reservations, or certain identity and permission checks. Choosing between them is a business and system-design decision, not just a technical preference.",
+              "followUps": [
+                "How does CAP theorem relate to eventual consistency in distributed systems?",
+                "What is a practical example where eventual consistency would be dangerous?"
+              ],
+              "strongSignals": [
+                "- Gives concrete examples of acceptable and unacceptable staleness."
+              ],
+              "weakSignals": [
+                "- Uses the term without being able to define it."
+              ]
+            },
+            {
+              "id": "architecture-design-q7",
+              "kind": "technical_question",
+              "question": "What is the difference between REST and SOAP? Why did REST become dominant?",
+              "group": "api-design-concepts",
+              "complexity": 3,
+              "sourceOrder": 7,
+              "modelAnswer": "SOAP is a protocol with XML envelopes, strict contracts through WSDL, and a family of standards for security, transactions, and reliable messaging. REST is an architectural style that uses HTTP semantics naturally, usually with JSON representations, and emphasizes stateless resource-oriented interactions. REST became dominant because it is simpler to implement, easier to consume from browsers and mobile clients, and works naturally with standard web infrastructure such as caches and gateways. SOAP still appears in enterprise integrations where formal contracts and WS-* standards matter.",
+              "followUps": [
+                "What does stateless mean in REST?",
+                "What is HATEOAS and when is it useful?"
+              ],
+              "strongSignals": [
+                "- Knows SOAP is more than just \"XML instead of JSON.\""
+              ],
+              "weakSignals": [
+                "- Says REST is always better with no context."
+              ]
+            },
+            {
+              "id": "architecture-design-q8",
+              "kind": "technical_question",
+              "question": "How do you design error handling and contracts so that an API is easy for clients to consume?",
+              "group": "api-design-concepts",
+              "complexity": 3,
+              "sourceOrder": 8,
+              "modelAnswer": "A client-friendly API uses consistent resource naming, predictable status codes, and a structured error payload with stable fields such as code, message, and relevant details. Validation errors should be explicit and field-level where possible so clients can correct input without guessing. Breaking changes should be avoided or versioned carefully, and responses should document optional versus required fields clearly. Good API contracts reduce accidental client breakage and make debugging integrations much faster.",
+              "followUps": [
+                "What fields would you include in a standard API error response?",
+                "Why is consistency across endpoints more important than clever endpoint-specific behavior?"
+              ],
+              "strongSignals": [
+                "- Thinks about client experience, not just server implementation."
+              ],
+              "weakSignals": [
+                "- Returns ad hoc error responses with different shapes everywhere."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "testing",
+          "title": "Testing",
+          "obligation": "Mandatory",
+          "expected": "Average",
+          "timeBudget": "7 min",
+          "sessionQuestionCount": 4,
+          "questions": [
+            {
+              "id": "testing-q1",
+              "kind": "technical_question",
+              "question": "What is the difference between a unit test and an integration test? When do you use each?",
+              "group": "integration",
+              "complexity": 2,
+              "sourceOrder": 1,
+              "modelAnswer": "A unit test exercises one unit of behavior in isolation and usually replaces collaborators with mocks or stubs. It should be fast, deterministic, and focused on business logic. An integration test verifies that multiple components work together correctly, such as the application with a real database, HTTP layer, or Spring context. Both are valuable, but they serve different purposes: unit tests give fast feedback on logic, while integration tests verify wiring, configuration, and infrastructure behavior that mocks cannot prove.",
+              "followUps": [
+                "What are Spring test slices and why are they useful?",
+                "What is the difference between `@MockBean` and `@Mock`?"
+              ],
+              "strongSignals": [
+                "- Distinguishes isolation, scope, and speed clearly."
+              ],
+              "weakSignals": [
+                "- Starts a full Spring context for every test by default."
+              ]
+            },
+            {
+              "id": "testing-q2",
+              "kind": "technical_question",
+              "question": "What is the difference between mocking and stubbing?",
+              "group": "unit",
+              "complexity": 2,
+              "sourceOrder": 2,
+              "modelAnswer": "Stubbing means predefining how a collaborator behaves so the system under test receives controlled inputs, such as returning a known user when a repository method is called. Mocking usually refers to verifying interactions, such as checking that a notification service was called with expected arguments. In practice, Mockito supports both behaviors in one API: `when(...).thenReturn(...)` is stubbing, while `verify(...)` is interaction verification. Good tests use stubs for inputs and use interaction verification sparingly, mainly for side-effecting commands.",
+              "followUps": [
+                "When would you use a spy instead of a mock?",
+                "What is the risk of over-mocking a test suite?"
+              ],
+              "strongSignals": [
+                "- Understands the difference between controlling behavior and verifying interactions."
+              ],
+              "weakSignals": [
+                "- Uses the terms mock and stub interchangeably with no distinction."
+              ]
+            },
+            {
+              "id": "testing-q3",
+              "kind": "technical_question",
+              "question": "How would you write a unit test for a method that applies business logic? Walk me through your approach.",
+              "group": "unit",
+              "complexity": 2,
+              "sourceOrder": 3,
+              "modelAnswer": "Start by identifying inputs, outputs, branches, and edge cases. Arrange the test data and stub only the dependencies that provide required inputs. Then call the method under test and assert the observable behavior: returned value, thrown exception, or externally visible side effect. Cover at least the happy path, edge conditions, invalid inputs, and one or two failure paths. The test should describe business behavior rather than duplicate the implementation line by line.",
+              "followUps": [
+                "How do you test that a method throws a specific exception in JUnit 5?",
+                "When should you verify interactions in addition to asserting the result?"
+              ],
+              "strongSignals": [
+                "- Naturally uses the Arrange-Act-Assert structure."
+              ],
+              "weakSignals": [
+                "- Writes only one happy-path test."
+              ]
+            },
+            {
+              "id": "testing-q4",
+              "kind": "technical_question",
+              "question": "Explain `@Mock` and `@InjectMocks` in Mockito. How do they work together?",
+              "group": "tools",
+              "complexity": 3,
+              "sourceOrder": 4,
+              "modelAnswer": "`@Mock` creates a Mockito mock for a dependency. `@InjectMocks` creates the class under test and tries to inject available mocks into it using constructor, setter, or field injection. This reduces boilerplate when the test is centered on one class and several mocked collaborators. The annotations only work when Mockito is activated, for example with `@ExtendWith(MockitoExtension.class)` in JUnit 5. If injection does not happen as expected, constructors and field names should be checked because Mockito's wiring is best-effort rather than magical.",
+              "followUps": [
+                "What happens if Mockito cannot inject one of the dependencies?",
+                "When would you use `@Spy` instead of `@Mock`?"
+              ],
+              "strongSignals": [
+                "- Knows the Mockito extension is required for annotation processing."
+              ],
+              "weakSignals": [
+                "- Has used these annotations without understanding what they create."
+              ]
+            },
+            {
+              "id": "testing-q5",
+              "kind": "technical_question",
+              "question": "What is Testcontainers and why is it preferred over H2 for integration tests?",
+              "group": "integration",
+              "complexity": 3,
+              "sourceOrder": 5,
+              "modelAnswer": "Testcontainers is a Java library that starts real Docker containers, such as PostgreSQL, MySQL, Redis, or Kafka, for automated tests. It is often preferred over H2 because H2 is a different database engine with different SQL dialect behavior, locking semantics, types, and edge cases. A test that passes on H2 can still fail in production on PostgreSQL or MySQL. Testcontainers is slower than pure in-memory testing, but it gives much more realistic feedback and catches environment-specific issues earlier.",
+              "followUps": [
+                "How does `@DynamicPropertySource` help wire a Testcontainers database into a Spring test?",
+                "What is the trade-off between Testcontainers and H2 in CI speed?"
+              ],
+              "strongSignals": [
+                "- Understands why realism matters in integration tests."
+              ],
+              "weakSignals": [
+                "- Prefers H2 blindly because it is faster."
+              ]
+            },
+            {
+              "id": "testing-q6",
+              "kind": "technical_question",
+              "question": "What is the test pyramid? How does it guide your testing strategy?",
+              "group": "design",
+              "complexity": 3,
+              "sourceOrder": 6,
+              "modelAnswer": "The test pyramid says you should have many fast unit tests at the base, fewer integration tests in the middle, and a small number of end-to-end tests at the top. The idea is to get fast feedback on logic, then validate integration points, then cover only the most valuable user journeys with expensive E2E tests. This keeps CI fast and failures easier to diagnose. When teams invert the pyramid and rely mostly on end-to-end tests, the suite becomes slow, flaky, and expensive to maintain.",
+              "followUps": [
+                "Why are end-to-end tests usually the most expensive to maintain?",
+                "What is the difference between the test pyramid and the testing trophy idea?"
+              ],
+              "strongSignals": [
+                "- Uses the pyramid as a trade-off tool, not as a rigid dogma."
+              ],
+              "weakSignals": [
+                "- Recommends E2E tests for everything because they test \"the whole system.\""
+              ]
+            },
+            {
+              "id": "testing-q7",
+              "kind": "technical_question",
+              "question": "What is a flaky test, and how do you diagnose and fix one?",
+              "group": "design",
+              "complexity": 3,
+              "sourceOrder": 7,
+              "modelAnswer": "A flaky test passes and fails nondeterministically without a real code change. Common causes include time-based assumptions, shared mutable state, race conditions, network dependencies, random data, or tests that depend on execution order. To diagnose one, reproduce it repeatedly, isolate external dependencies, inspect timing and concurrency, and check for hidden shared state between tests. The fix is to remove nondeterminism: control clocks, isolate state, wait on explicit conditions instead of sleeps, and avoid relying on external systems unless the test is intentionally an integration test.",
+              "followUps": [
+                "Why are flaky tests especially harmful in CI?",
+                "What is better than `Thread.sleep(...)` in asynchronous tests?"
+              ],
+              "strongSignals": [
+                "- Knows multiple common causes of flakiness."
+              ],
+              "weakSignals": [
+                "- Suggests simply rerunning flaky tests forever."
+              ]
+            },
+            {
+              "id": "testing-q8",
+              "kind": "technical_question",
+              "question": "How do you test a Spring Boot REST controller? What are the different options?",
+              "group": "tools",
+              "complexity": 3,
+              "sourceOrder": 8,
+              "modelAnswer": "For controller-focused tests, `@WebMvcTest` with MockMvc is usually the fastest and most targeted option because it loads only the web layer. For full integration tests, `@SpringBootTest` can load the full application context, optionally with MockMvc or a real HTTP client such as TestRestTemplate or WebTestClient. `@MockBean` is used to replace service-layer collaborators in slice tests. A good controller test strategy covers serialization, validation, status codes, security behavior where relevant, and both success and error responses.",
+              "followUps": [
+                "What is the difference between MockMvc and TestRestTemplate?",
+                "How do you test secured endpoints with `@WebMvcTest`?"
+              ],
+              "strongSignals": [
+                "- Chooses `@WebMvcTest` for focused controller behavior and full context only when needed."
+              ],
+              "weakSignals": [
+                "- Uses `@SpringBootTest` for every controller test automatically."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "api-design",
+          "title": "API Design",
+          "obligation": "Mandatory",
+          "expected": "Average",
+          "timeBudget": "7 min",
+          "sessionQuestionCount": 3,
+          "questions": [
+            {
+              "id": "api-design-q1",
+              "kind": "technical_question",
+              "question": "What are the key principles of REST? Walk me through statelessness, resource naming, and HTTP method semantics.",
+              "group": "rest-basics",
+              "complexity": 2,
+              "sourceOrder": 1,
+              "modelAnswer": "REST emphasizes resource-oriented URLs, stateless interactions, standard HTTP semantics, cacheability, and a uniform interface. Statelessness means each request contains all the information needed to process it, so the server does not depend on hidden client session state between requests. Resource naming should use nouns such as `/users/123` rather than verbs like `/getUser`. HTTP method semantics matter because GET is safe and read-only, PUT is typically idempotent for full replacement, PATCH is partial update, POST is usually for creation or actions, and DELETE removes a resource.",
+              "followUps": [
+                "What does idempotent mean, and which HTTP methods are idempotent?",
+                "How would you model an action like sending a password reset email in a REST-style API?"
+              ],
+              "strongSignals": [
+                "- Uses nouns in resource URLs and can explain why."
+              ],
+              "weakSignals": [
+                "- Uses verbs everywhere in URIs."
+              ]
+            },
+            {
+              "id": "api-design-q2",
+              "kind": "technical_question",
+              "question": "What is idempotency? Which HTTP methods are idempotent?",
+              "group": "rest-basics",
+              "complexity": 2,
+              "sourceOrder": 2,
+              "modelAnswer": "An operation is idempotent if performing it multiple times has the same effect as performing it once. GET, HEAD, PUT, and DELETE are considered idempotent in standard HTTP semantics, although DELETE may return different status codes on repeated calls while still leaving the resource in the same end state. POST is generally not idempotent because repeated calls may create duplicate resources or repeat side effects. Idempotency matters because it makes retries safer in the face of timeouts, retries by clients, or network failures.",
+              "followUps": [
+                "How can you make a POST endpoint effectively idempotent for payments or order creation?",
+                "What is the difference between safe and idempotent?"
+              ],
+              "strongSignals": [
+                "- Knows the standard idempotent methods."
+              ],
+              "weakSignals": [
+                "- Cannot list which methods are idempotent."
+              ]
+            },
+            {
+              "id": "api-design-q3",
+              "kind": "technical_question",
+              "question": "When should you return HTTP 400, 422, or 500? Explain the semantic difference.",
+              "group": "design",
+              "complexity": 3,
+              "sourceOrder": 3,
+              "modelAnswer": "HTTP 400 is for malformed or syntactically invalid requests that the server cannot parse or understand properly. HTTP 422 is for requests that are structurally valid but semantically invalid, such as business-rule violations or invalid domain state transitions. HTTP 500 is for unexpected server-side failures the client could not reasonably prevent, such as uncaught exceptions or infrastructure outages. Returning the right status code helps clients react correctly and makes logs, dashboards, and operational analysis more meaningful.",
+              "followUps": [
+                "What is the difference between 401 and 403?",
+                "When should a successful POST return 201 instead of 200?"
+              ],
+              "strongSignals": [
+                "- Distinguishes syntactic problems from semantic validation failures."
+              ],
+              "weakSignals": [
+                "- Uses 400 for every kind of client error with no nuance."
+              ]
+            },
+            {
+              "id": "api-design-q4",
+              "kind": "technical_question",
+              "question": "How do you design a pagination API for a large dataset? Compare offset vs cursor pagination.",
+              "group": "design",
+              "complexity": 3,
+              "sourceOrder": 4,
+              "modelAnswer": "Offset pagination uses parameters like `page` and `size`, which are easy to understand but can become slow on large datasets because the database must scan and discard many rows. It can also become inconsistent when rows are inserted or deleted between requests. Cursor pagination uses an opaque token or last-seen key and is usually implemented as keyset pagination, for example `WHERE id > ? ORDER BY id LIMIT ?`. Cursor pagination scales better and is more stable for live, frequently changing datasets. Offset pagination is still fine for smaller datasets or admin UIs where jumping to an arbitrary page matters more than perfect efficiency.",
+              "followUps": [
+                "What metadata should a paginated response include?",
+                "How would you implement keyset pagination in Spring Data JPA?"
+              ],
+              "strongSignals": [
+                "- Knows cursor pagination is better for deep scrolling and large tables."
+              ],
+              "weakSignals": [
+                "- Recommends offset pagination for every large feed."
+              ]
+            },
+            {
+              "id": "api-design-q5",
+              "kind": "technical_question",
+              "question": "What is API versioning? Compare URI versioning, header versioning, and content negotiation.",
+              "group": "patterns",
+              "complexity": 3,
+              "sourceOrder": 5,
+              "modelAnswer": "API versioning is the practice of evolving an API without breaking existing clients unexpectedly. URI versioning uses paths such as `/v1/users`, which is explicit and easy to document. Header versioning keeps URLs stable but moves version selection into headers, which is cleaner in theory but often harder to test and observe. Content negotiation uses media types for versioning and is the most REST-pure approach, but it is also the most complex for many teams. In practice, URI versioning is often the most pragmatic choice for public APIs because it is visible and easy to support operationally.",
+              "followUps": [
+                "What is the difference between a breaking and non-breaking API change?",
+                "When should you create a new API version instead of extending the current one?"
+              ],
+              "strongSignals": [
+                "- Knows versioning is about protecting clients from breaking changes."
+              ],
+              "weakSignals": [
+                "- Has no versioning strategy at all."
+              ]
+            },
+            {
+              "id": "api-design-q6",
+              "kind": "technical_question",
+              "question": "Compare REST and SOAP. When would you choose one over the other?",
+              "group": "patterns",
+              "complexity": 3,
+              "sourceOrder": 6,
+              "modelAnswer": "REST is an architectural style that uses HTTP semantics naturally and is usually paired with JSON, making it straightforward for browsers, mobile clients, and lightweight services. SOAP is a protocol with a strict XML envelope, WSDL contracts, and a rich standards ecosystem for concerns like security and reliable messaging. REST is usually chosen for modern web APIs and microservices because it is simpler and lighter. SOAP is still relevant in legacy enterprise integration or domains where formal contracts and WS-* standards are required.",
+              "followUps": [
+                "What is the role of WSDL in SOAP?",
+                "How do GraphQL and gRPC compare as other API styles?"
+              ],
+              "strongSignals": [
+                "- Does not dismiss SOAP without understanding where it is useful."
+              ],
+              "weakSignals": [
+                "- Thinks SOAP is just REST with XML."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "infrastructure",
+          "title": "Infrastructure",
+          "obligation": "Mandatory",
+          "expected": "Entry",
+          "timeBudget": "5 min",
+          "sessionQuestionCount": 3,
+          "questions": [
+            {
+              "id": "infrastructure-q1",
+              "kind": "technical_question",
+              "question": "What is Docker and what problem does it solve for Java applications?",
+              "group": "containers",
+              "complexity": 2,
+              "sourceOrder": 1,
+              "modelAnswer": "Docker is a container platform that packages an application together with its runtime dependencies into a portable image. For Java applications, it helps eliminate \"works on my machine\" issues by making local, CI, and production environments more consistent. It also encourages repeatable builds and deployment practices. For production Java images, best practices include using a slim runtime base image, multi-stage builds, non-root users, and careful layer ordering so dependency layers are cached efficiently.",
+              "followUps": [
+                "What is the difference between a Docker image and a running container?",
+                "How do you reduce Java Docker image size?"
+              ],
+              "strongSignals": [
+                "- Understands Docker as packaging plus runtime isolation, not just a deployment buzzword."
+              ],
+              "weakSignals": [
+                "- Has only a vague idea that Docker is \"like a VM.\""
+              ]
+            },
+            {
+              "id": "infrastructure-q2",
+              "kind": "technical_question",
+              "question": "What is the difference between a Docker container and a virtual machine?",
+              "group": "containers",
+              "complexity": 2,
+              "sourceOrder": 2,
+              "modelAnswer": "A virtual machine emulates full hardware and runs a guest operating system with its own kernel. A container shares the host kernel and isolates processes using OS-level features such as namespaces and cgroups. Because containers do not need a full guest OS, they usually start faster and use fewer resources. The trade-off is that containers have a different isolation model and depend on the host kernel, so they are lighter than VMs but not identical in terms of security and operating-system flexibility.",
+              "followUps": [
+                "Why do containers usually start faster than virtual machines?",
+                "When might a VM still be the better choice?"
+              ],
+              "strongSignals": [
+                "- Explains shared-kernel vs full-guest-OS clearly."
+              ],
+              "weakSignals": [
+                "- Says containers and VMs are basically the same thing."
+              ]
+            },
+            {
+              "id": "infrastructure-q3",
+              "kind": "technical_question",
+              "question": "What basic Docker commands do you use regularly?",
+              "group": "containers",
+              "complexity": 2,
+              "sourceOrder": 3,
+              "modelAnswer": "Common commands include `docker build` to create an image, `docker run` to start a container, `docker ps` to inspect running containers, `docker logs` to inspect output, `docker exec` to enter a running container, and `docker stop` or `docker rm` for cleanup. For local multi-service development, Docker Compose or `docker compose` is commonly used to bring up an application together with dependencies like PostgreSQL or Redis. Knowing the basic commands matters because local debugging often starts with checking logs, environment variables, ports, and running containers.",
+              "followUps": [
+                "How do you pass environment variables to a container at runtime?",
+                "What is a Docker volume and why would you use one?"
+              ],
+              "strongSignals": [
+                "- Uses logs and exec naturally for debugging."
+              ],
+              "weakSignals": [
+                "- Only knows `docker run` and little else."
+              ]
+            },
+            {
+              "id": "infrastructure-q4",
+              "kind": "technical_question",
+              "question": "What basic cloud concepts do you know? What is a managed service and why would you use the cloud?",
+              "group": "cloud",
+              "complexity": 2,
+              "sourceOrder": 4,
+              "modelAnswer": "Basic cloud concepts include compute, storage, networking, horizontal scaling, and service models such as IaaS, PaaS, and SaaS. A managed service is a capability the cloud provider operates for you, such as a managed relational database, object storage, or message queue. Teams use the cloud because it reduces infrastructure management overhead, supports elastic scaling, and speeds up provisioning. The trade-offs include cost management, observability complexity, and some degree of vendor lock-in.",
+              "followUps": [
+                "What is the difference between horizontal and vertical scaling?",
+                "Can you name a managed service you have used and what problem it solved?"
+              ],
+              "strongSignals": [
+                "- Can explain IaaS, PaaS, and SaaS with examples."
+              ],
+              "weakSignals": [
+                "- Cannot define managed service."
+              ]
+            },
+            {
+              "id": "infrastructure-q5",
+              "kind": "technical_question",
+              "question": "What is distributed tracing? How does it work in a microservices architecture?",
+              "group": "observability",
+              "complexity": 3,
+              "sourceOrder": 5,
+              "modelAnswer": "Distributed tracing follows a request as it travels across multiple services so you can understand end-to-end latency and failure points. A trace represents the full request journey, and spans represent individual operations within that journey, such as an HTTP call, DB query, or message handler. Trace identifiers are propagated between services, often via headers like `traceparent`, so logs and telemetry from different services can be correlated. In practice, tracing is essential in microservices because a user-visible delay or failure may come from several hops away from the entry service.",
+              "followUps": [
+                "What is the difference between a trace and a span?",
+                "How do you include trace IDs in application logs?"
+              ],
+              "strongSignals": [
+                "- Can explain trace propagation across services."
+              ],
+              "weakSignals": [
+                "- Has heard the term but cannot define trace or span."
+              ]
+            },
+            {
+              "id": "infrastructure-q6",
+              "kind": "technical_question",
+              "question": "What is the 12-Factor App methodology? Which factors are most relevant for Java microservices?",
+              "group": "cloud",
+              "complexity": 3,
+              "sourceOrder": 6,
+              "modelAnswer": "The 12-Factor App methodology is a set of guidelines for building cloud-friendly services. For Java microservices, especially relevant factors include storing config in the environment, treating logs as event streams, keeping services stateless, maintaining dev-prod parity, and making processes disposable so they start and stop cleanly. In practice, this means externalized configuration, structured logs to stdout, graceful shutdown, and no reliance on in-memory session state. These practices make services easier to scale, replace, and run consistently across environments.",
+              "followUps": [
+                "How does externalized configuration help prevent configuration drift?",
+                "What does disposability mean, and how would you support graceful shutdown in Spring Boot?"
+              ],
+              "strongSignals": [
+                "- Can map abstract factors to real Java/Spring practices."
+              ],
+              "weakSignals": [
+                "- Treats 12-Factor as a slogan with no practical meaning."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "software-dev-processes",
+          "title": "Software Dev Processes",
+          "obligation": "Mandatory",
+          "expected": "Entry",
+          "timeBudget": "5 min",
+          "sessionQuestionCount": 3,
+          "questions": [
+            {
+              "id": "software-dev-processes-q1",
+              "kind": "technical_question",
+              "question": "Walk me through the SDLC. What stages does a feature typically go through in your current team?",
+              "group": "quality",
+              "complexity": 2,
+              "sourceOrder": 1,
+              "modelAnswer": "A typical software development life cycle includes requirements discovery, design, implementation, testing, deployment, and ongoing maintenance. In Agile teams these stages still exist, but they happen iteratively and with faster feedback loops. A middle engineer should understand how work moves from idea to production, not just the coding step. Strong answers connect the theory to the candidate's real team process, including code review, QA, deployment, and monitoring after release.",
+              "followUps": [
+                "How does your team handle changing requirements after implementation has started?",
+                "What does Definition of Done mean in your team?"
+              ],
+              "strongSignals": [
+                "- Connects SDLC stages to actual team practices."
+              ],
+              "weakSignals": [
+                "- Describes the process as only \"code and push.\""
+              ]
+            },
+            {
+              "id": "software-dev-processes-q2",
+              "kind": "technical_question",
+              "question": "What are the key ceremonies in Scrum and what is the purpose of each?",
+              "group": "agile",
+              "complexity": 2,
+              "sourceOrder": 2,
+              "modelAnswer": "Sprint Planning selects work for the sprint and aligns the team on scope. The Daily Standup is a short coordination meeting focused on progress and blockers, not a status report to management. Sprint Review demonstrates the increment to stakeholders and gathers product feedback. Retrospective inspects the team's process and identifies improvements. Backlog refinement is also common, even though it is not one of the formal time-boxed events in the Scrum Guide in the same way as the others.",
+              "followUps": [
+                "What is the difference between velocity and capacity?",
+                "Why is a retrospective different from a sprint review?"
+              ],
+              "strongSignals": [
+                "- Can explain the purpose of each ceremony, not just list names."
+              ],
+              "weakSignals": [
+                "- Cannot name the ceremonies."
+              ]
+            },
+            {
+              "id": "software-dev-processes-q3",
+              "kind": "technical_question",
+              "question": "What is the difference between Definition of Ready and Definition of Done?",
+              "group": "quality",
+              "complexity": 2,
+              "sourceOrder": 3,
+              "modelAnswer": "Definition of Ready describes the minimum conditions for work to be considered ready to start, such as clarified requirements, acceptance criteria, and identified dependencies. Definition of Done describes the conditions required for work to be considered complete, such as implemented code, tests, review, documentation updates, and passing CI. Ready reduces ambiguity before development starts, while Done protects quality before work is declared finished. Teams that blur the two often start unclear work and finish it inconsistently.",
+              "followUps": [
+                "What would you include in a good Definition of Done for a backend team?",
+                "Why is it risky to start work that is not truly ready?"
+              ],
+              "strongSignals": [
+                "- Clearly distinguishes entry criteria from completion criteria."
+              ],
+              "weakSignals": [
+                "- Thinks the two phrases mean the same thing."
+              ]
+            },
+            {
+              "id": "software-dev-processes-q4",
+              "kind": "technical_question",
+              "question": "What estimation techniques do you know? How do you handle uncertainty in estimates?",
+              "group": "agile",
+              "complexity": 3,
+              "sourceOrder": 4,
+              "modelAnswer": "Common estimation techniques include story points, planning poker, t-shirt sizing, three-point estimation, and time-based estimates for well-understood tasks. Good engineers handle uncertainty by breaking work down, calling out dependencies and unknowns, and communicating ranges instead of false precision. Estimates should be treated as planning tools, not guarantees detached from changing information. The most useful estimate is one that helps the team make decisions while remaining honest about uncertainty.",
+              "followUps": [
+                "What do you do when someone asks you to cut an estimate in half without reducing scope?",
+                "What causes the biggest estimation errors in practice?"
+              ],
+              "strongSignals": [
+                "- Uses ranges or confidence levels when uncertainty is high."
+              ],
+              "weakSignals": [
+                "- Gives single-point estimates with false confidence."
+              ]
+            },
+            {
+              "id": "software-dev-processes-q5",
+              "kind": "technical_question",
+              "question": "What does code review mean to you? What do you look for in a good code review?",
+              "group": "quality",
+              "complexity": 3,
+              "sourceOrder": 5,
+              "modelAnswer": "Code review is a quality, design, and knowledge-sharing activity, not just a gate before merging. In a good review, I look for correctness, security, edge cases, test quality, readability, and whether the change fits the architecture and team conventions. I also look at whether the PR is scoped well enough to review effectively. Good review comments are specific, respectful, and distinguish blockers from suggestions. Linters should handle style where possible so human review time can focus on meaningful engineering concerns.",
+              "followUps": [
+                "How do you handle disagreement during a code review?",
+                "What is the difference between a blocking and non-blocking review comment?"
+              ],
+              "strongSignals": [
+                "- Treats review as collaboration and knowledge sharing."
+              ],
+              "weakSignals": [
+                "- Focuses only on formatting or minor style issues."
+              ]
+            },
+            {
+              "id": "software-dev-processes-q6",
+              "kind": "technical_question",
+              "question": "What is Continuous Integration? What practices make a CI pipeline effective?",
+              "group": "devops",
+              "complexity": 3,
+              "sourceOrder": 6,
+              "modelAnswer": "Continuous Integration means developers integrate code into a shared branch frequently and validate those changes with automated build and test steps. An effective CI pipeline is fast enough to give timely feedback, reliable enough that failures are trusted, and broad enough to catch meaningful problems before merge. Good practices include fail-fast ordering, automated tests, code-quality checks, security scanning, deterministic environments, and keeping the main branch green. CI is as much about team behavior and discipline as it is about tooling.",
+              "followUps": [
+                "What is the difference between Continuous Integration and Continuous Delivery?",
+                "What usually makes CI pipelines slow, and how would you improve them?"
+              ],
+              "strongSignals": [
+                "- Knows CI is more than \"running tests somewhere.\""
+              ],
+              "weakSignals": [
+                "- Cannot explain why frequent integration matters."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "modern-vcs",
+          "title": "Modern VCS",
+          "obligation": "Mandatory",
+          "expected": "Average",
+          "timeBudget": "5 min",
+          "sessionQuestionCount": 3,
+          "questions": [
+            {
+              "id": "modern-vcs-q1",
+              "kind": "technical_question",
+              "question": "What is `.gitignore` and what should you always include in it for a Java project?",
+              "group": "git-basics",
+              "complexity": 2,
+              "sourceOrder": 1,
+              "modelAnswer": "`.gitignore` tells Git which file patterns should not be tracked. In a Java project, that usually includes build output such as `target/` or `build/`, compiled class files, IDE metadata like `.idea/` or `*.iml`, local environment files, OS junk files, and anything containing secrets or certificates. The goal is to keep the repository clean, reproducible, and free of machine-specific or sensitive artifacts. If a secret is accidentally committed, removing it from the working tree is not enough; the secret usually needs to be rotated and removed from Git history as well.",
+              "followUps": [
+                "How do you remove a file that was already committed to Git history?",
+                "What is the difference between `.gitignore` and `.gitkeep`?"
+              ],
+              "strongSignals": [
+                "- Knows compiled output and IDE files should not be tracked."
+              ],
+              "weakSignals": [
+                "- Commits build artifacts or IDE metadata casually."
+              ]
+            },
+            {
+              "id": "modern-vcs-q2",
+              "kind": "technical_question",
+              "question": "What is the difference between `git merge` and `git rebase`? When would you use each?",
+              "group": "workflows",
+              "complexity": 2,
+              "sourceOrder": 2,
+              "modelAnswer": "`git merge` combines branches and may create a merge commit that preserves the true branch history. `git rebase` rewrites commits so they appear on top of another base, creating a cleaner linear history. Rebase is useful for cleaning up a local feature branch before review, while merge is often used to integrate work without rewriting already shared history. The golden rule is to avoid rebasing shared branches that other people are already using, because it rewrites commit identities and can disrupt collaborators.",
+              "followUps": [
+                "What is the risk of force-pushing after a rebase?",
+                "What is interactive rebase and when is it useful?"
+              ],
+              "strongSignals": [
+                "- Understands linear versus non-linear history clearly."
+              ],
+              "weakSignals": [
+                "- Thinks merge and rebase are effectively the same command."
+              ]
+            },
+            {
+              "id": "modern-vcs-q3",
+              "kind": "technical_question",
+              "question": "Describe the git flow branching strategy. What branches does it define?",
+              "group": "workflows",
+              "complexity": 2,
+              "sourceOrder": 3,
+              "modelAnswer": "Git Flow defines long-lived `main` and `develop` branches plus supporting `feature/*`, `release/*`, and `hotfix/*` branches. Features branch from develop and merge back there, releases branch from develop for stabilization, and hotfixes branch from main for urgent production fixes before merging back to both main and develop. This model gives structure for scheduled releases, but it adds process overhead and longer-lived branches. Many teams with frequent deployment needs prefer trunk-based development instead because it integrates changes earlier.",
+              "followUps": [
+                "How does trunk-based development differ from git flow?",
+                "Why must a hotfix be merged back to both `main` and `develop` in git flow?"
+              ],
+              "strongSignals": [
+                "- Can name the major git flow branches correctly."
+              ],
+              "weakSignals": [
+                "- Cannot explain more than `main` and feature branches."
+              ]
+            },
+            {
+              "id": "modern-vcs-q4",
+              "kind": "technical_question",
+              "question": "How do you resolve a merge conflict? Walk me through the process.",
+              "group": "collaboration",
+              "complexity": 3,
+              "sourceOrder": 4,
+              "modelAnswer": "First inspect the conflicted files with `git status`, then open each file and read the conflict markers showing the competing changes. Decide on the correct final content, which may be one side, the other, or a merged combination, then remove the markers and stage the resolved files with `git add`. After that, continue the merge or rebase with the appropriate Git command. Good engineers also prevent conflicts by keeping branches short-lived, rebasing or merging from main frequently, and communicating with teammates when overlapping changes are likely.",
+              "followUps": [
+                "How do you abort a merge or rebase if resolution goes wrong?",
+                "When is a visual merge tool helpful compared with manual editing?"
+              ],
+              "strongSignals": [
+                "- Knows the end-to-end conflict-resolution workflow."
+              ],
+              "weakSignals": [
+                "- Panics or avoids conflicts instead of understanding them."
+              ]
+            },
+            {
+              "id": "modern-vcs-q5",
+              "kind": "technical_question",
+              "question": "What makes a good git commit message? Why does it matter?",
+              "group": "collaboration",
+              "complexity": 3,
+              "sourceOrder": 5,
+              "modelAnswer": "A good commit message describes the change clearly and briefly, and ideally explains why the change was needed when that is not obvious from the diff alone. Good commit history helps reviewers understand intent, makes `git log`, `git blame`, and `git bisect` more useful, and supports automation such as changelog generation with Conventional Commits. Messages like `fix(auth): prevent duplicate session creation on concurrent login` are much more useful than `fix` or `changes`. The point is not aesthetics; it is future maintainability and traceability.",
+              "followUps": [
+                "What are Conventional Commits and how do they help automation?",
+                "How does good commit history help during incident investigation?"
+              ],
+              "strongSignals": [
+                "- Distinguishes between a vague message and an intent-revealing one."
+              ],
+              "weakSignals": [
+                "- Uses commit messages like `fix` or `wip` routinely."
+              ]
+            },
+            {
+              "id": "modern-vcs-q6",
+              "kind": "technical_question",
+              "question": "What is a pull request and what makes a good PR?",
+              "group": "collaboration",
+              "complexity": 3,
+              "sourceOrder": 6,
+              "modelAnswer": "A pull request is a proposal to merge a branch into another branch, usually with code review and automated checks before merge. A good PR is focused on one concern, small enough to review thoughtfully, has a clear description of what changed and why, and includes enough testing evidence for reviewers to validate the change. Good PRs also respond constructively to feedback and avoid mixing unrelated refactors with functional changes. Small, coherent PRs improve review quality and reduce the chance of serious issues slipping through.",
+              "followUps": [
+                "When is a draft PR useful?",
+                "What should you do if a PR has become too large to review well?"
+              ],
+              "strongSignals": [
+                "- Values small, single-purpose PRs."
+              ],
+              "weakSignals": [
+                "- Thinks very large PRs are normal and fine."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cicd",
+          "title": "CI/CD",
+          "obligation": "Optional",
+          "expected": "Basic",
+          "timeBudget": "~5 min if time allows",
+          "sessionQuestionCount": 2,
+          "questions": [
+            {
+              "id": "cicd-q1",
+              "kind": "technical_question",
+              "question": "What is the difference between Maven and Gradle? What are the main Maven build lifecycle phases?",
+              "group": "pipelines",
+              "complexity": 2,
+              "sourceOrder": 1,
+              "modelAnswer": "Maven and Gradle are both build tools for Java projects. Maven uses a convention-heavy XML configuration model and a standard lifecycle with phases such as validate, compile, test, package, verify, install, and deploy. Gradle uses a more flexible DSL and often offers faster incremental builds and more customization. Maven is still extremely common in enterprise Java, while Gradle is popular in Android and many modern JVM projects. A middle developer should be comfortable navigating whichever build tool the project uses rather than treating it as magic.",
+              "followUps": [
+                "What is the difference between `mvn install` and `mvn deploy`?",
+                "What do dependency scopes such as `test` and `provided` mean?"
+              ],
+              "strongSignals": [
+                "- Knows the main Maven phases in order."
+              ],
+              "weakSignals": [
+                "- Can only run `mvn clean install` without knowing what it does."
+              ]
+            },
+            {
+              "id": "cicd-q2",
+              "kind": "technical_question",
+              "question": "What does CI/CD mean and why does it matter for a development team?",
+              "group": "pipelines",
+              "complexity": 2,
+              "sourceOrder": 2,
+              "modelAnswer": "Continuous Integration means developers integrate changes frequently and validate them automatically with builds and tests. Continuous Delivery means the system is always in a releasable state, while Continuous Deployment goes one step further and deploys automatically to production when checks pass. CI/CD matters because it reduces integration risk, shortens feedback loops, and makes releases smaller and safer. It also encourages discipline around automation, test quality, and keeping the main branch healthy.",
+              "followUps": [
+                "What tools have you used for CI/CD?",
+                "What stages would you expect in a typical Java pipeline?"
+              ],
+              "strongSignals": [
+                "- Distinguishes Continuous Delivery from Continuous Deployment."
+              ],
+              "weakSignals": [
+                "- Thinks CI/CD just means \"run tests automatically.\""
+              ]
+            },
+            {
+              "id": "cicd-q3",
+              "kind": "technical_question",
+              "question": "What is the difference between a CI and a CD pipeline? What does each contain?",
+              "group": "pipelines",
+              "complexity": 2,
+              "sourceOrder": 3,
+              "modelAnswer": "A CI pipeline is focused on validating code changes before merge or before they are accepted as releasable. It usually includes compilation, unit tests, integration tests, code-quality checks, security scanning, and artifact creation. A CD pipeline takes validated artifacts and moves them through deployment environments, such as staging and production, often with smoke tests, rollout controls, and approval steps. The separation matters because validation and release are related but distinct responsibilities.",
+              "followUps": [
+                "Where in the pipeline should Docker image scanning happen?",
+                "What is the difference between Continuous Delivery and Continuous Deployment?"
+              ],
+              "strongSignals": [
+                "- Can describe the contents of both pipeline types concretely."
+              ],
+              "weakSignals": [
+                "- Cannot explain how CI and CD differ in practice."
+              ]
+            },
+            {
+              "id": "cicd-q4",
+              "kind": "technical_question",
+              "question": "What are GitHub Actions / GitLab CI? How do you define a pipeline as code?",
+              "group": "practices",
+              "complexity": 3,
+              "sourceOrder": 4,
+              "modelAnswer": "GitHub Actions and GitLab CI are CI/CD platforms that let you define automated workflows in version-controlled YAML files. In GitHub Actions, workflows live in `.github/workflows/*.yml` and are composed of jobs and steps triggered by events such as push or pull_request. In GitLab CI, the pipeline is defined in `.gitlab-ci.yml` using jobs and stages. Pipeline as code means the automation definition lives in the repository, can be reviewed like any other change, and evolves with the application rather than living as hidden GUI configuration.",
+              "followUps": [
+                "How do you store secrets safely in GitHub Actions?",
+                "What is a matrix build and when is it useful?"
+              ],
+              "strongSignals": [
+                "- Understands the benefits of versioned, reviewable pipeline definitions."
+              ],
+              "weakSignals": [
+                "- Hardcodes secrets into pipeline configuration."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ai",
+          "title": "AI-Augmented Development *(Optional — include if time allows)*",
+          "obligation": "Optional",
+          "expected": "Applied",
+          "timeBudget": "10 min",
+          "sessionQuestionCount": 3,
+          "questions": [
+            {
+              "id": "ai-q1",
+              "kind": "technical_question",
+              "question": "Which AI coding tools do you use in your daily development workflow? How do you use them?",
+              "group": "tooling-basics",
+              "complexity": 2,
+              "sourceOrder": 1,
+              "modelAnswer": "Common tools: GitHub Copilot (inline completions, chat, code review), Cursor (AI-first IDE), ChatGPT/Claude for explanation and design discussions, CoPilot Chat for code explanation and test generation. Daily uses: (1) Boilerplate generation (DTO classes, test skeletons, Dockerfile); (2) Code explanation (\"explain this regex\"); (3) Test generation for existing methods; (4) Documentation (Javadoc from code); (5) Debugging assistance (paste error + stack trace for analysis); (6) Research (compare technologies, explain patterns). Key habit: validate AI suggestions before accepting — do not blindly accept code.",
+              "followUps": [
+                "What types of tasks do you NOT use AI tools for?",
+                "How do you verify that AI-generated code is correct?"
+              ],
+              "strongSignals": [
+                "- Uses AI as accelerator not replacement",
+                "validates AI output (reviews, tests)",
+                "does not use AI for security-critical code decisions without review"
+              ],
+              "weakSignals": [
+                "- Never uses AI tools (missed opportunity) OR blindly accepts all AI output",
+                "cannot describe validation process"
+              ]
+            },
+            {
+              "id": "ai-q2",
+              "kind": "technical_question",
+              "question": "How do you write an effective prompt to get useful code help from an AI assistant?",
+              "group": "prompt-engineering",
+              "complexity": 2,
+              "sourceOrder": 2,
+              "modelAnswer": "Effective prompt components: (1) Context: language, framework, constraints (\"In Java 17 with Spring Boot 3.2...\"); (2) Task description: specific and concrete (\"Write a method that...\"); (3) Input/output specification: \"takes a List<Order>, returns Map<Status, Long>\"; (4) Constraints: \"use Java Streams, avoid external libraries, handle nulls\"; (5) Examples: provide sample input/output if complex; (6) Format instruction: \"Return only the method, no class wrapper.\" Iteration: if first response is wrong, explain what's incorrect and ask for refinement — don't start over.",
+              "followUps": [
+                "What is \"few-shot prompting\" and when is it useful?",
+                "How do you use AI to help understand a complex piece of legacy code?"
+              ],
+              "strongSignals": [
+                "- Few-shot: provide 2-3 examples in prompt to guide format/style",
+                "legacy code: paste method + \"explain step by step what this does and identify potential bugs\""
+              ],
+              "weakSignals": [
+                "- One-line prompts with no context",
+                "gives up if first response is wrong",
+                "cannot describe prompting technique"
+              ]
+            },
+            {
+              "id": "ai-q3",
+              "kind": "technical_question",
+              "question": "How do you use AI tools to accelerate code review and test writing?",
+              "group": "tooling-basics",
+              "complexity": 3,
+              "sourceOrder": 3,
+              "modelAnswer": "Code review with AI: (1) Paste PR diff + \"identify potential bugs, security issues, and missing edge cases\"; (2) \"What are the failure modes of this method?\"; (3) \"Suggest improvements to make this more testable.\" Test writing with AI: (1) Paste method signature + Javadoc → \"write JUnit 5 tests covering: happy path, null input, boundary values, exception cases\"; (2) \"Generate test data using the Builder pattern for this entity\"; (3) Use AI for test skeleton, then fill in domain-specific assertions. Validation: run generated tests, fix failures, check that tests actually assert meaningful behaviour (mutation testing).",
+              "followUps": [
+                "What types of test bugs does AI-generated code commonly contain?",
+                "How do you prevent AI from generating tests that always pass regardless of implementation?"
+              ],
+              "strongSignals": [
+                "- AI test bugs: missing assertions (test runs but never fails), wrong expected values, missing edge cases",
+                "mutation testing to detect empty assertions"
+              ],
+              "weakSignals": [
+                "- Accepts AI tests without running them",
+                "no awareness of \"always passes\" problem",
+                "uses AI test output without review"
+              ]
+            },
+            {
+              "id": "ai-q4",
+              "kind": "technical_question",
+              "question": "What data privacy considerations do you follow when using AI coding tools?",
+              "group": "ai-risk",
+              "complexity": 3,
+              "sourceOrder": 4,
+              "modelAnswer": "Rules: (1) No PII in prompts — never paste customer data, user emails, personal info; (2) No credentials — no API keys, passwords, connection strings; (3) No confidential architecture — internal IP, unreleased product details, sensitive business logic to external AI services; (4) Company policy: check approved tool list — use enterprise-licensed tools (GitHub Copilot for Business) not personal accounts with company code; (5) Code confidentiality: some companies prohibit pasting source code to external LLMs; (6) No production data for debugging — anonymise/redact first.",
+              "followUps": [
+                "What is the difference between using GitHub Copilot for Business vs personal account?",
+                "How do you debug a production issue using AI tools without leaking sensitive data?"
+              ],
+              "strongSignals": [
+                "- Copilot for Business: no code used for model training, IP indemnity, audit logs",
+                "debug with AI: redact PII, use synthetic example reproducing the pattern not real data"
+              ],
+              "weakSignals": [
+                "- Pastes production data to AI",
+                "no credential safety",
+                "uses personal AI account for company code",
+                "unaware of data usage policies"
+              ]
+            },
+            {
+              "id": "ai-q5",
+              "kind": "technical_question",
+              "question": "Have you experienced AI tools generating incorrect or misleading code? How do you handle it?",
+              "group": "ai-risk",
+              "complexity": 3,
+              "sourceOrder": 5,
+              "modelAnswer": "Common AI failure modes: (1) Outdated API (training data cutoff — suggests deprecated methods); (2) Hallucinated types/methods that don't exist; (3) Correct-looking but logically wrong (plausible not correct); (4) Missing edge cases (null checks, concurrent access); (5) Security antipatterns (string concatenation in SQL, MD5 for passwords). Handling: (1) Never trust without review; (2) Run tests immediately; (3) Verify against official docs; (4) For security code: additional senior review regardless; (5) Mental model: AI is a knowledgeable but fallible colleague — always verify.",
+              "followUps": [
+                "How do you detect that an AI-suggested library method doesn't exist?",
+                "What is the most dangerous type of AI code error in production?"
+              ],
+              "strongSignals": [
+                "- Compile-time detection for non-existent methods",
+                "most dangerous: security antipatterns (SQL injection, weak crypto) or data corruption bugs that pass tests"
+              ],
+              "weakSignals": [
+                "- Blindly trusts AI output",
+                "no verification habit",
+                "\"AI is usually right\"",
+                "cannot name failure modes"
+              ]
+            },
+            {
+              "id": "ai-q6",
+              "kind": "technical_question",
+              "question": "What are AI coding agents? Give an example of how you would use one in a development task.",
+              "group": "agentic-workflows",
+              "complexity": 3,
+              "sourceOrder": 6,
+              "modelAnswer": "AI coding agents: systems that autonomously execute multi-step development tasks using tools (file read/write, terminal commands, browser, test runner). Examples: GitHub Copilot Workspace, Cursor Agents, Claude Code, Devin. Use case example: \"Fix failing test in AuthServiceTest\" → agent reads test file, reads AuthService, identifies mismatch, edits AuthService.java, runs tests, confirms green. Developer reviews changes. Good for: well-defined bug fixes, boilerplate generation, refactoring with clear spec, dependency updates. Not good for: vague requirements, decisions requiring business context, new feature architecture.",
+              "followUps": [
+                "What is the key difference between a chat-based AI assistant and an AI coding agent?",
+                "How do you review changes made by an AI coding agent?"
+              ],
+              "strongSignals": [
+                "- Agent has tools (file system, terminal) and acts autonomously vs chat which only generates text",
+                "review: git diff to understand all changes, run tests, check for unintended side effects"
+              ],
+              "weakSignals": [
+                "- Cannot distinguish agent from chat",
+                "merges agent changes without review",
+                "thinks agents are fully autonomous and trustworthy"
+              ]
+            },
+            {
+              "id": "ai-q7",
+              "kind": "technical_question",
+              "question": "How do you evaluate whether an AI-generated solution is production-ready?",
+              "group": "agentic-workflows",
+              "complexity": 4,
+              "sourceOrder": 7,
+              "modelAnswer": "Evaluation checklist: (1) Correctness: does it pass all tests? Are edge cases covered? (2) Security: any SQL injection, hardcoded secrets, missing input validation, weak crypto? (3) Performance: any N+1 queries, unnecessary blocking calls, missing indexes? (4) Error handling: null checks, exception handling, meaningful error messages? (5) Observability: logging at appropriate level, metrics? (6) Standards: follows team conventions, code style, architecture patterns? (7) Tests: are AI-generated tests actually testing the right things? Run mutation tests. (8) Domain correctness: does it implement the right business logic (AI doesn't know your domain)?",
+              "followUps": [
+                "Which checklist item is most commonly skipped when reviewing AI-generated code?",
+                "How does mutation testing help validate AI-generated tests?"
+              ],
+              "strongSignals": [
+                "- Domain correctness is most skipped (AI cannot know business rules)",
+                "mutation testing: mutates production code and checks if tests fail — if tests still pass after mutation, they don't test real behaviour"
+              ],
+              "weakSignals": [
+                "- \"Looks correct\" = production ready",
+                "no systematic review",
+                "no mutation testing awareness",
+                "ignores domain correctness"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase-3",
+      "title": "PRACTICAL TASKS (15 min)",
+      "type": "practical",
+      "items": [
+        {
+          "id": "practical-1",
+          "kind": "practical_task",
+          "title": "Coding with Java Streams",
+          "prompt": "",
+          "timeBudget": "5 min",
+          "primaryArea": "java-core",
+          "evaluationCriteria": []
+        },
+        {
+          "id": "practical-2",
+          "kind": "practical_task",
+          "title": "Unit Test Writing",
+          "prompt": "",
+          "timeBudget": "5 min",
+          "primaryArea": "testing",
+          "evaluationCriteria": []
+        },
+        {
+          "id": "practical-3",
+          "kind": "practical_task",
+          "title": "Debugging",
+          "prompt": "> The following code throws a `ConcurrentModificationException` at runtime. Can you identify the bug and fix it?\r\n\r\n```java\r\npublic List<String> removeShortWords(List<String> words) {\r\n    for (String word : words) {\r\n        if (word.length() < 4) {\r\n            words.remove(word); // BUG HERE\r\n        }\r\n    }\r\n    return words;\r\n}\r\n```",
+          "timeBudget": "5 min",
+          "primaryArea": "java-core",
+          "evaluationCriteria": []
+        }
+      ]
+    },
+    {
+      "id": "phase-4",
+      "title": "BEHAVIORAL QUESTIONS (5 min)",
+      "type": "behavioral",
+      "items": [
+        {
+          "id": "behavioral-1",
+          "kind": "behavioral_question",
+          "question": "Tell me about a time you received critical feedback during a code review. How did you handle it?",
+          "goodPatterns": [],
+          "weakPatterns": []
+        },
+        {
+          "id": "behavioral-2",
+          "kind": "behavioral_question",
+          "question": "How do you handle technical debt in your current project? Can you give a specific example?",
+          "goodPatterns": [],
+          "weakPatterns": []
+        },
+        {
+          "id": "behavioral-3",
+          "kind": "behavioral_question",
+          "question": "Describe a time when you had a disagreement with a QA engineer about a bug or test approach. What happened?",
+          "goodPatterns": [],
+          "weakPatterns": []
+        },
+        {
+          "id": "behavioral-4",
+          "kind": "behavioral_question",
+          "question": "You have two urgent tasks assigned to you with the same deadline. How do you decide what to do first?",
+          "goodPatterns": [],
+          "weakPatterns": []
+        }
+      ]
+    },
+    {
+      "id": "phase-5",
+      "title": "WRAP-UP (3 min)",
+      "type": "wrap_up",
+      "items": [
+        {
+          "id": "wrap-up-1",
+          "kind": "wrap_up_note",
+          "content": "### Candidate Questions\r\n\r\nGive the candidate 2–3 minutes to ask questions. Strong Middle candidates typically ask:\r\n\r\n1. **\"What does the onboarding process look like for this team — how do new engineers get up to speed?\"** — shows interest in team integration and realistic expectations.\r\n2. **\"What is the biggest technical challenge the team is facing right now?\"** — shows technical curiosity and desire to contribute.\r\n3. **\"How does the team handle technical debt — is there dedicated time for refactoring?\"** — shows engineering maturity.\r\n4. **\"What does career growth look like from Middle to Senior on this team?\"** — shows ambition and forward-thinking.\r\n5. **\"How much autonomy do Middle developers have in design decisions?\"** — shows desire for ownership.\r\n\r\n### Closing Notes\r\n\r\n- Thank the candidate for their time.\r\n- Explain next steps in the process (timeline, who will follow up).\r\n- Do not give verbal hire/no-hire signals during the interview.\r\n- Immediately complete the assessment template (Phase 6) while memory is fresh.\r\n\r\n---"
+        }
+      ]
+    }
+  ],
+  "assessmentTemplate": {
+    "hireDecisionOptions": [
+      "Hire",
+      "No Hire",
+      "On Hold"
+    ],
+    "levelSpecificScoreFields": [],
+    "levelSpecificNoteFields": [],
+    "recommendationOptions": [
+      "Hire as Middle",
+      "Hire as Junior",
+      "No Hire"
+    ],
+    "thresholdReference": {
+      "minimumAverage": null,
+      "minimumAreaScore": null,
+      "notes": ""
+    },
+    "level": "Middle"
+  }
+}

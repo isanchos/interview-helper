@@ -1,0 +1,1796 @@
+{
+  "title": "Java Technical Interview Guide — Senior (TE08)",
+  "level": "Senior",
+  "filename": "03-senior-guide.md",
+  "duration": "1.25–1.5 hours",
+  "phases": [
+    {
+      "id": "phase-1",
+      "title": "Opening & Ice-Breakers (7 min)",
+      "type": "ice_breakers",
+      "items": [
+        {
+          "id": "icebreaker-1",
+          "kind": "ice_breaker",
+          "question": "What's the most technically complex system or feature you've built, and what made it hard?",
+          "purpose": "Calibrate actual depth of experience; identify if they think at feature or system level",
+          "interviewerTip": "Strong candidates describe specific technical challenges (concurrency, consistency, scale), not just business complexity"
+        },
+        {
+          "id": "icebreaker-2",
+          "kind": "ice_breaker",
+          "question": "What's an architectural decision you made that you'd change with hindsight?",
+          "purpose": "Assess self-awareness, learning mindset, and whether they reflect on past work",
+          "interviewerTip": "Red flag if they say \"nothing\" or give a very trivial example"
+        },
+        {
+          "id": "icebreaker-3",
+          "kind": "ice_breaker",
+          "question": "How do you approach mentoring more junior engineers on your team?",
+          "purpose": "Check for early signs of leadership thinking (important for Senior → Lead growth)",
+          "interviewerTip": "Note whether they talk about teaching concepts vs unblocking vs code review"
+        },
+        {
+          "id": "icebreaker-4",
+          "kind": "ice_breaker",
+          "question": "What was the last production incident you were involved in? What caused it and how was it resolved?",
+          "purpose": "Real-world debugging and incident handling experience",
+          "interviewerTip": "Listen for structured thinking (identify, isolate, fix, prevent) not just storytelling"
+        },
+        {
+          "id": "icebreaker-5",
+          "kind": "ice_breaker",
+          "question": "What's a technology or Java feature you learned recently that changed how you approach problems?",
+          "purpose": "Gauge continuous learning and curiosity",
+          "interviewerTip": "Specific answer (e.g., records, virtual threads, Kafka streams) is stronger than a generic one"
+        }
+      ]
+    },
+    {
+      "id": "phase-2",
+      "title": "Technical Deep Dive (60 min)",
+      "type": "technical",
+      "blocks": [
+        {
+          "id": "java-core",
+          "title": "Java Core",
+          "obligation": "Mandatory",
+          "expected": "Good",
+          "timeBudget": "12 min",
+          "sessionQuestionCount": 5,
+          "questions": [
+            {
+              "id": "java-core-q1",
+              "kind": "technical_question",
+              "question": "What is type erasure in Java generics? What are its practical implications?",
+              "group": "generics",
+              "complexity": 3,
+              "sourceOrder": 1,
+              "modelAnswer": "Type erasure means generic type information is removed at compile time and replaced with bounds or `Object`. At runtime, `List<String>` and `List<Integer>` are both just `List`. Practical implications: you cannot do `instanceof List<String>`, you cannot create `new T[]`, and libraries like Jackson need `TypeReference` or an explicit `Class<T>` token to preserve type information.",
+              "followUps": [
+                "How would you work around erasure to get the runtime type of a generic parameter?",
+                "What is a reifiable type in Java?"
+              ],
+              "strongSignals": [
+                "Explains the backward-compatibility reason, gives practical examples, and mentions `Class<T>` or `TypeReference`."
+              ],
+              "weakSignals": [
+                "Stops at \"generics disappear at runtime\" and cannot explain any real impact."
+              ]
+            },
+            {
+              "id": "java-core-q2",
+              "kind": "technical_question",
+              "question": "When do record types and sealed classes improve a design, and when are they a poor fit?",
+              "group": "language-features",
+              "complexity": 3,
+              "sourceOrder": 2,
+              "modelAnswer": "Records are ideal for immutable data carriers where the main value is the state itself: DTOs, value objects, event payloads. Sealed classes help when you want a closed set of subtypes and the compiler to help enforce exhaustive handling, such as command hierarchies or domain state machines. They are a poor fit when objects have significant mutable behaviour, ORM frameworks need proxies or no-arg constructors, or the subtype set must remain open to third parties.",
+              "followUps": [
+                "What trade-offs do records introduce for JPA entities?",
+                "How do sealed classes work with pattern matching in newer Java versions?"
+              ],
+              "strongSignals": [
+                "Connects both features to domain modeling, safety, and explicit constraints."
+              ],
+              "weakSignals": [
+                "Treats them as syntax sugar only and cannot say when not to use them."
+              ]
+            },
+            {
+              "id": "java-core-q3",
+              "kind": "technical_question",
+              "question": "How do text blocks and pattern matching improve readability, and what mistakes do teams make when adopting them?",
+              "group": "language-features",
+              "complexity": 3,
+              "sourceOrder": 3,
+              "modelAnswer": "Text blocks reduce escaping noise for SQL, JSON, and multiline messages, which makes tests and templates easier to read. Pattern matching for `instanceof` and switch reduces casting boilerplate and makes branching logic clearer. The common mistakes are using text blocks for content that should live in a resource file, and using pattern matching to hide poor object design rather than introducing polymorphism where it belongs.",
+              "followUps": [
+                "When would you move a text block into a dedicated template or resource file?",
+                "How does pattern matching change the trade-off between switches and polymorphism?"
+              ],
+              "strongSignals": [
+                "Talks about readability and maintenance, not just shorter syntax."
+              ],
+              "weakSignals": [
+                "Only lists features and cannot explain any practical boundary."
+              ]
+            },
+            {
+              "id": "java-core-q4",
+              "kind": "technical_question",
+              "question": "Compare synchronized, volatile, and AtomicInteger for thread safety. When do you use each?",
+              "group": "concurrency",
+              "complexity": 3,
+              "sourceOrder": 4,
+              "modelAnswer": "`synchronized` gives mutual exclusion and visibility, so it is appropriate for compound actions such as read-modify-write. `volatile` gives visibility and ordering guarantees for a single variable but not atomicity, so it fits flags and published references. `AtomicInteger` uses CAS to perform lock-free single-variable updates and works well for counters under contention. The choice depends on whether you need visibility only, compound atomicity, or non-blocking atomic updates.",
+              "followUps": [
+                "Why is `count++` not atomic even if count is volatile?",
+                "When would you prefer synchronized over AtomicInteger despite the performance cost?"
+              ],
+              "strongSignals": [
+                "Distinguishes visibility from atomicity and mentions CAS."
+              ],
+              "weakSignals": [
+                "Says volatile makes code thread-safe without qualification."
+              ]
+            },
+            {
+              "id": "java-core-q5",
+              "kind": "technical_question",
+              "question": "Explain the Java Memory Model. What is the happens-before relationship?",
+              "group": "concurrency",
+              "complexity": 4,
+              "sourceOrder": 5,
+              "modelAnswer": "The Java Memory Model defines how threads interact through memory and when writes become visible across threads. Happens-before is the key rule set: if action A happens-before action B, then B must observe A's effects. Important guarantees include monitor unlock before subsequent lock on the same monitor, volatile write before subsequent volatile read, and thread start/join boundaries. Without those guarantees, the JVM and CPU may reorder operations in ways that are locally correct but globally unsafe for concurrent code.",
+              "followUps": [
+                "Why can the JVM reorder instructions, and why is that normally safe?",
+                "Give me a concrete example where missing a happens-before guarantee causes a bug."
+              ],
+              "strongSignals": [
+                "Mentions visibility, CPU caches, ordering, and a real bug scenario such as a non-volatile stop flag."
+              ],
+              "weakSignals": [
+                "Defines it only as \"volatile makes things thread-safe\" and cannot give an example."
+              ]
+            },
+            {
+              "id": "java-core-q6",
+              "kind": "technical_question",
+              "question": "How does CompletableFuture work, and when would you move it onto a custom executor or ForkJoinPool?",
+              "group": "async-programming",
+              "complexity": 4,
+              "sourceOrder": 6,
+              "modelAnswer": "`CompletableFuture` lets you compose asynchronous work without blocking on every step. `thenApply` transforms a result, `thenCompose` flattens nested futures, and `thenCombine` joins independent branches. By default many async stages use the common ForkJoinPool, which is fine for short CPU-bound work but risky for blocking I/O. A custom executor is safer when you need bounded concurrency, workload isolation, or different pools for CPU-bound and I/O-bound tasks.",
+              "followUps": [
+                "What's the difference between `thenApply` and `thenCompose`?",
+                "How do you handle exceptions in a CompletableFuture chain?"
+              ],
+              "strongSignals": [
+                "Explains composition, error handling, and why executor choice matters operationally."
+              ],
+              "weakSignals": [
+                "Knows the API names but not the difference between composition and blocking."
+              ]
+            },
+            {
+              "id": "java-core-q7",
+              "kind": "technical_question",
+              "question": "What are lock-free data structures, and what trade-offs do they introduce compared with traditional locking?",
+              "group": "concurrency",
+              "complexity": 4,
+              "sourceOrder": 7,
+              "modelAnswer": "Lock-free structures use atomic primitives such as CAS so that at least one thread makes progress without blocking others on a mutex. They can reduce contention and avoid some deadlock scenarios, which is why queues, counters, and ring buffers often use them. The trade-offs are complexity, retry loops under contention, ABA-style problems, harder debugging, and the fact that lock-free is not automatically faster once coordination spans multiple variables or invariants.",
+              "followUps": [
+                "What problem does the ABA issue create, and how can it be mitigated?",
+                "When is a plain lock still the better engineering choice?"
+              ],
+              "strongSignals": [
+                "Knows CAS, progress guarantees, and that simpler locking may still win for maintainability."
+              ],
+              "weakSignals": [
+                "Assumes lock-free always means faster and cannot describe any downside."
+              ]
+            },
+            {
+              "id": "java-core-q8",
+              "kind": "technical_question",
+              "question": "What changes with virtual threads in Project Loom, and what problems do they solve well or poorly?",
+              "group": "concurrency",
+              "complexity": 4,
+              "sourceOrder": 8,
+              "modelAnswer": "Virtual threads make thread-per-request practical again by making blocked threads cheap to park and resume. They are excellent for high-concurrency I/O-heavy workloads because application code can stay straightforward instead of becoming callback-heavy. They do not make CPU-bound work faster, and they still require care around pinning, thread-local usage, connection pools, and libraries that assume platform-thread semantics. The main benefit is simpler concurrency with better scalability for blocking operations.",
+              "followUps": [
+                "What situations can pin a virtual thread to its carrier thread?",
+                "How would virtual threads change the design of a servlet-based service?"
+              ],
+              "strongSignals": [
+                "Understands the I/O focus, pinning caveats, and interaction with downstream resource limits."
+              ],
+              "weakSignals": [
+                "Thinks virtual threads are a general performance multiplier for any workload."
+              ]
+            },
+            {
+              "id": "java-core-q9",
+              "kind": "technical_question",
+              "question": "Compare G1 and ZGC. What would make you switch from one to the other?",
+              "group": "jvm",
+              "complexity": 4,
+              "sourceOrder": 9,
+              "modelAnswer": "G1 is a strong general-purpose collector that balances throughput and pause-time goals using heap regions, which is why it is a sensible default for many services. ZGC optimises for extremely low pause times, especially on large heaps, at the cost of different tuning assumptions and sometimes lower raw throughput. I would consider ZGC when latency budgets are strict and GC pauses are materially affecting tail latency; I would stay with G1 when the current pause profile is acceptable and operational simplicity matters more than squeezing out ultra-low pauses.",
+              "followUps": [
+                "What GC metrics would you monitor before changing collectors?",
+                "Why can low average pause time still hide a user-facing latency problem?"
+              ],
+              "strongSignals": [
+                "Frames the decision around workload, heap size, and tail latency rather than naming collectors from memory."
+              ],
+              "weakSignals": [
+                "Cannot explain any practical difference beyond \"one is newer.\""
+              ]
+            }
+          ]
+        },
+        {
+          "id": "frameworks-spring",
+          "title": "Frameworks & Spring",
+          "obligation": "Mandatory",
+          "expected": "Good",
+          "timeBudget": "8 min",
+          "sessionQuestionCount": 4,
+          "questions": [
+            {
+              "id": "frameworks-spring-q1",
+              "kind": "technical_question",
+              "question": "Compare constructor injection, field injection, and setter injection in Spring. What are the trade-offs?",
+              "group": "dependency-injection",
+              "complexity": 3,
+              "sourceOrder": 1,
+              "modelAnswer": "Constructor injection is the default recommendation because dependencies are explicit, the object is valid after construction, and the class is easy to test without Spring. Field injection is concise but hides dependencies and makes the object harder to instantiate or reason about outside the container. Setter injection works for optional collaborators or late-bound configuration, but it weakens immutability and makes partial initialisation easier by accident.",
+              "followUps": [
+                "How do you break a circular dependency if it cannot be refactored?",
+                "Does constructor injection work with `@Configuration` beans and prototype-scoped beans?"
+              ],
+              "strongSignals": [
+                "Prefers constructor injection for explicitness and testability."
+              ],
+              "weakSignals": [
+                "Treats all three styles as equivalent syntax choices."
+              ]
+            },
+            {
+              "id": "frameworks-spring-q2",
+              "kind": "technical_question",
+              "question": "What are Spring bean scopes and when would you use each?",
+              "group": "bean-lifecycle",
+              "complexity": 3,
+              "sourceOrder": 2,
+              "modelAnswer": "Singleton is the default and fits stateless services. Prototype creates a new instance per lookup and is appropriate for stateful or non-thread-safe objects, but it must be requested carefully when injected into singletons. Request, session, and websocket scopes are web-specific and tie instance lifetime to the surrounding context. The classic trap is assuming a prototype injected into a singleton will be recreated automatically when in reality it is usually resolved once.",
+              "followUps": [
+                "How do you inject a prototype bean correctly into a singleton?",
+                "What happens if you make a `@RestController` prototype-scoped?"
+              ],
+              "strongSignals": [
+                "Knows the prototype-in-singleton trap and mentions `ObjectProvider` or lookup patterns."
+              ],
+              "weakSignals": [
+                "Only knows singleton and prototype and has never hit lifecycle issues."
+              ]
+            },
+            {
+              "id": "frameworks-spring-q3",
+              "kind": "technical_question",
+              "question": "How do Feign, RestTemplate, and WebClient differ, and what drives the choice between them?",
+              "group": "http-clients",
+              "complexity": 3,
+              "sourceOrder": 3,
+              "modelAnswer": "`RestTemplate` is the older imperative client and is now effectively in maintenance mode. Feign is a declarative client that reduces boilerplate for service-to-service integrations, especially when paired with service discovery and shared contracts. `WebClient` supports both reactive and imperative usage and is the recommended modern client, particularly when you need non-blocking I/O or streaming. The choice is driven by the app style, operational needs, and whether a declarative abstraction helps or hides too much.",
+              "followUps": [
+                "When does Feign become dangerous in a distributed system?",
+                "Why is blindly calling `.block()` on WebClient often a bad compromise?"
+              ],
+              "strongSignals": [
+                "Connects the choice to programming model, resilience, and observability."
+              ],
+              "weakSignals": [
+                "Picks one tool by habit and cannot justify the trade-off."
+              ]
+            },
+            {
+              "id": "frameworks-spring-q4",
+              "kind": "technical_question",
+              "question": "How does `@Cacheable` work in Spring, and what makes cache eviction hard in real systems?",
+              "group": "caching",
+              "complexity": 3,
+              "sourceOrder": 4,
+              "modelAnswer": "`@Cacheable` stores method results by key so repeated calls can avoid the underlying work. The easy part is adding the annotation; the hard part is designing cache keys, TTLs, and invalidation so stale data does not become a hidden correctness bug. Eviction gets tricky when updates happen in multiple code paths, when multiple nodes maintain their own caches, or when the cache lifetime does not match the business semantics of the data.",
+              "followUps": [
+                "When would you prefer explicit eviction over time-based expiry?",
+                "What problems appear when different service instances cache the same entity independently?"
+              ],
+              "strongSignals": [
+                "Talks about coherence, staleness, and invalidation, not just speed."
+              ],
+              "weakSignals": [
+                "Views caching as a free performance win with no correctness trade-off."
+              ]
+            },
+            {
+              "id": "frameworks-spring-q5",
+              "kind": "technical_question",
+              "question": "How does Spring AOP work under the hood? What are its limitations?",
+              "group": "aop",
+              "complexity": 3,
+              "sourceOrder": 5,
+              "modelAnswer": "Spring AOP wraps beans with JDK dynamic proxies or CGLIB proxies and applies advice when calls go through the proxy. That means self-invocation bypasses the proxy, only Spring-managed beans are affected, and private methods are not advised in standard Spring AOP. It is powerful for cross-cutting concerns such as transactions and metrics, but its proxy model creates failure modes that candidates should be able to explain.",
+              "followUps": [
+                "Explain the `@Transactional` self-invocation problem with a concrete example.",
+                "What's the difference between Spring AOP and full AspectJ?"
+              ],
+              "strongSignals": [
+                "Understands proxying and can explain why annotations sometimes appear to \"not work.\""
+              ],
+              "weakSignals": [
+                "Describes AOP only as magic behind annotations."
+              ]
+            },
+            {
+              "id": "frameworks-spring-q6",
+              "kind": "technical_question",
+              "question": "Describe common `@Transactional` pitfalls in Spring.",
+              "group": "transactions",
+              "complexity": 4,
+              "sourceOrder": 6,
+              "modelAnswer": "The most common pitfalls are self-invocation, wrong rollback expectations for checked exceptions, annotating private methods, and misunderstanding propagation. Another frequent issue is assuming lazy-loaded JPA associations will still work outside the transaction boundary. Strong candidates know that transaction boundaries are both a code-structure concern and a runtime concern, not just an annotation to add after the fact.",
+              "followUps": [
+                "How would you verify that a method rolls back on a checked exception?",
+                "When would you use `REQUIRES_NEW` propagation?"
+              ],
+              "strongSignals": [
+                "Can explain at least three real failure modes and when propagation changes behaviour."
+              ],
+              "weakSignals": [
+                "Only says \"put `@Transactional` on the service method.\""
+              ]
+            },
+            {
+              "id": "frameworks-spring-q7",
+              "kind": "technical_question",
+              "question": "How would you apply Resilience4j circuit breakers in a Spring service without making the system harder to reason about?",
+              "group": "resilience",
+              "complexity": 4,
+              "sourceOrder": 7,
+              "modelAnswer": "A circuit breaker should wrap clearly identified remote calls, expose metrics, and have thresholds tied to real latency and failure budgets instead of arbitrary defaults. In Spring, Resilience4j integrates cleanly with annotations or functional decorators, but the harder part is pairing circuit breaking with timeouts, retries, fallbacks, and alerting so the combined behaviour is predictable. Used well, it prevents thread and connection-pool exhaustion; used badly, it can mask outages or produce surprising fallback data.",
+              "followUps": [
+                "What is the difference between retrying a call and opening a circuit?",
+                "How would you test half-open behaviour locally?"
+              ],
+              "strongSignals": [
+                "Talks about timeouts, fallback semantics, and metrics rather than only the annotation name."
+              ],
+              "weakSignals": [
+                "Treats circuit breakers as a generic performance feature."
+              ]
+            },
+            {
+              "id": "frameworks-spring-q8",
+              "kind": "technical_question",
+              "question": "What problems is Spring Batch designed to solve, and what concepts should a senior engineer know before introducing it?",
+              "group": "batch-processing",
+              "complexity": 4,
+              "sourceOrder": 8,
+              "modelAnswer": "Spring Batch is built for large, restartable, chunk-oriented processing where throughput, checkpointing, retries, and auditing matter. Senior engineers should understand jobs, steps, item readers/writers/processors, chunk size, idempotency, and restart semantics before adopting it. It is useful for back-office workloads such as imports, billing, and reconciliation, but it is overkill for simple cron jobs that just run one straightforward query and exit.",
+              "followUps": [
+                "Why does idempotency matter in batch steps?",
+                "When would you partition a batch job across workers?"
+              ],
+              "strongSignals": [
+                "Connects Spring Batch to restartability and operational safety, not just scheduled execution."
+              ],
+              "weakSignals": [
+                "Describes it as \"Spring for cron jobs.\""
+              ]
+            },
+            {
+              "id": "frameworks-spring-q9",
+              "kind": "technical_question",
+              "question": "When is Spring WebFlux the right choice, and when is classic Spring MVC still the better answer?",
+              "group": "reactive-spring",
+              "complexity": 4,
+              "sourceOrder": 9,
+              "modelAnswer": "WebFlux makes sense when the workload is highly concurrent and I/O-bound, especially if the full call chain can remain non-blocking. It can improve resource efficiency, but it also introduces cognitive overhead, a different debugging model, and new failure modes if blocking code leaks into the pipeline. Spring MVC remains a very strong choice for straightforward request-response services, especially when the team, libraries, and data access stack are imperative.",
+              "followUps": [
+                "What happens if a blocking JDBC call sits inside a reactive chain?",
+                "How would you explain backpressure to a team new to reactive programming?"
+              ],
+              "strongSignals": [
+                "Frames the decision around workload shape, team maturity, and end-to-end non-blocking constraints."
+              ],
+              "weakSignals": [
+                "Recommends WebFlux simply because it is newer."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "architecture-design",
+          "title": "Software Architecture & Design",
+          "obligation": "Mandatory",
+          "expected": "Good",
+          "timeBudget": "10 min",
+          "sessionQuestionCount": 5,
+          "questions": [
+            {
+              "id": "architecture-design-q1",
+              "kind": "technical_question",
+              "question": "Walk me through a real example of applying one SOLID principle that improved your code.",
+              "group": "design-principles",
+              "complexity": 3,
+              "sourceOrder": 1,
+              "modelAnswer": "A strong answer describes a concrete before/after. For example, replacing a large `switch` over report types with a `ReportGenerator` interface and per-report implementations applies Open/Closed and often improves testability as well. The important part is not reciting SOLID, but showing where one principle reduced change risk, clarified responsibilities, or made extension safer.",
+              "followUps": [
+                "What's a case where strictly following SOLID actually made things worse?",
+                "How does SOLID relate to testability?"
+              ],
+              "strongSignals": [
+                "Gives a specific production example and treats SOLID as a tool, not a religion."
+              ],
+              "weakSignals": [
+                "Can define the acronym but cannot connect it to a real design change."
+              ]
+            },
+            {
+              "id": "architecture-design-q2",
+              "kind": "technical_question",
+              "question": "What is hexagonal architecture (ports and adapters)? When would you recommend it?",
+              "group": "architecture-patterns",
+              "complexity": 3,
+              "sourceOrder": 2,
+              "modelAnswer": "Hexagonal architecture keeps the domain at the centre and pushes infrastructure behind adapters. The core defines ports; databases, APIs, and messaging systems implement them. That makes domain logic testable without infrastructure and reduces accidental coupling. It is useful for complex domains or long-lived systems, but it is overkill for simple CRUD services where the extra abstraction adds little value.",
+              "followUps": [
+                "How does hexagonal architecture differ from layered architecture?",
+                "How do you organise packages in a hexagonal project?"
+              ],
+              "strongSignals": [
+                "Understands dependency direction and knows when not to introduce the pattern."
+              ],
+              "weakSignals": [
+                "Describes it vaguely as \"clean code architecture.\""
+              ]
+            },
+            {
+              "id": "architecture-design-q3",
+              "kind": "technical_question",
+              "question": "Compare event-driven architecture with synchronous request-response. What drives the choice?",
+              "group": "distributed-systems",
+              "complexity": 3,
+              "sourceOrder": 3,
+              "modelAnswer": "Synchronous calls are simpler to reason about and give immediate feedback, but they create temporal coupling because both sides must be available together. Event-driven systems decouple producers and consumers and scale well for fan-out, retries, and asynchronous workflows, but they push complexity into ordering, observability, and eventual consistency. Strong engineers explain where each style fits and why most real systems end up hybrid.",
+              "followUps": [
+                "How do you handle failures when a consumer crashes halfway through processing?",
+                "How do you preserve ordering in a Kafka-based workflow?"
+              ],
+              "strongSignals": [
+                "Talks about coupling and eventual consistency with real examples."
+              ],
+              "weakSignals": [
+                "Says async is always better because it scales."
+              ]
+            },
+            {
+              "id": "architecture-design-q4",
+              "kind": "technical_question",
+              "question": "Explain the circuit breaker pattern. When does it activate and what does it prevent?",
+              "group": "resilience",
+              "complexity": 4,
+              "sourceOrder": 4,
+              "modelAnswer": "A circuit breaker tracks recent failures and latency for a downstream dependency. In the closed state, traffic flows normally; in the open state, calls fail fast; and in half-open, a limited probe determines whether recovery has happened. Its purpose is to stop cascading failure by preventing waiting threads, connection pools, and retries from overwhelming the caller when a dependency is already unhealthy.",
+              "followUps": [
+                "What's the difference between a circuit breaker and a retry policy?",
+                "What metrics would you monitor to tune the thresholds?"
+              ],
+              "strongSignals": [
+                "Knows the three states and ties them to failure containment."
+              ],
+              "weakSignals": [
+                "Thinks circuit breakers are just retries by another name."
+              ]
+            },
+            {
+              "id": "architecture-design-q5",
+              "kind": "technical_question",
+              "question": "How do you design for observability in a microservice? What's the difference between logging, tracing, and metrics?",
+              "group": "observability",
+              "complexity": 4,
+              "sourceOrder": 5,
+              "modelAnswer": "Logging records discrete events, metrics summarise numerical behaviour over time, and tracing follows a single request across service boundaries. A well-observable service emits structured logs with correlation IDs, latency/error/saturation metrics, and distributed traces for remote calls. The deeper senior-level point is that observability must be designed into interfaces and operations early; otherwise debugging a distributed failure becomes guesswork.",
+              "followUps": [
+                "How would you propagate a correlation ID across asynchronous boundaries?",
+                "What's the difference between a health endpoint and a readiness probe?"
+              ],
+              "strongSignals": [
+                "Distinguishes the three pillars clearly and connects them to production diagnosis."
+              ],
+              "weakSignals": [
+                "Suggests \"just add more logs.\""
+              ]
+            },
+            {
+              "id": "architecture-design-q6",
+              "kind": "technical_question",
+              "question": "What problem does the Saga pattern solve, and what trade-offs come with orchestration vs choreography?",
+              "group": "distributed-systems",
+              "complexity": 4,
+              "sourceOrder": 6,
+              "modelAnswer": "Saga coordinates a business transaction across multiple services without a single ACID transaction. Each local step commits independently and defines a compensating action if the overall workflow fails. Orchestration centralises the flow and improves visibility, while choreography keeps services loosely coupled but can become harder to trace and evolve. The trade-off is exchanging strict atomicity for availability and operational complexity.",
+              "followUps": [
+                "Which business actions are genuinely compensatable and which are not?",
+                "How do you make saga steps idempotent?"
+              ],
+              "strongSignals": [
+                "Knows compensation, local transactions, and the visibility vs coupling trade-off."
+              ],
+              "weakSignals": [
+                "Describes Saga as \"distributed rollback\" without nuance."
+              ]
+            },
+            {
+              "id": "architecture-design-q7",
+              "kind": "technical_question",
+              "question": "Why does the outbox pattern exist, and how does it help with consistency between a database and a message broker?",
+              "group": "distributed-systems",
+              "complexity": 4,
+              "sourceOrder": 7,
+              "modelAnswer": "The outbox pattern solves the dual-write problem: updating the database and publishing an event are two separate side effects that can diverge if one succeeds and the other fails. By writing the event to an outbox table inside the same database transaction as the business update, then relaying it asynchronously to the broker, the system gets atomic local persistence and reliable eventual publication. It improves consistency, but it also introduces relay infrastructure, deduplication concerns, and delayed visibility.",
+              "followUps": [
+                "How do consumers handle duplicate events from an outbox relay?",
+                "What operational signals would you alert on for a stuck outbox?"
+              ],
+              "strongSignals": [
+                "Identifies dual writes immediately and explains why eventual publication is still acceptable."
+              ],
+              "weakSignals": [
+                "Suggests \"write to DB then send to Kafka\" as if that is safe enough."
+              ]
+            },
+            {
+              "id": "architecture-design-q8",
+              "kind": "technical_question",
+              "question": "What is a service mesh, and when does it help more than it hurts?",
+              "group": "platform-architecture",
+              "complexity": 4,
+              "sourceOrder": 8,
+              "modelAnswer": "A service mesh moves cross-cutting network concerns such as mTLS, retries, traffic shaping, and telemetry into a dedicated data plane and control plane. It can help at scale when many teams need consistent traffic policy and security, but it adds latency, operational complexity, and another failure domain. A senior answer should weigh standardisation benefits against the cost of running and debugging the mesh itself.",
+              "followUps": [
+                "Which problems should remain in application code even if a mesh is introduced?",
+                "How would you explain sidecar overhead to a platform team?"
+              ],
+              "strongSignals": [
+                "Understands both governance benefits and operational cost."
+              ],
+              "weakSignals": [
+                "Recommends a mesh simply because the company has many microservices."
+              ]
+            },
+            {
+              "id": "architecture-design-q9",
+              "kind": "technical_question",
+              "question": "What are the main trade-offs of Event Sourcing, and when would you avoid it despite its benefits?",
+              "group": "architecture-patterns",
+              "complexity": 5,
+              "sourceOrder": 9,
+              "modelAnswer": "Event Sourcing stores state changes as an append-only sequence of events rather than only the latest snapshot. Benefits include strong auditability, temporal reconstruction, and natural event publication. The trade-offs are schema evolution complexity, replay cost, debugging difficulty, and the need to design projections and invariants carefully. It is powerful for domains where history matters deeply, but it is often unjustified for ordinary CRUD systems.",
+              "followUps": [
+                "How do snapshots change replay cost and operational complexity?",
+                "What makes event versioning hard over several years?"
+              ],
+              "strongSignals": [
+                "Sees both the audit benefits and the long-term operational burden."
+              ],
+              "weakSignals": [
+                "Treats Event Sourcing as a default architecture modern teams should adopt."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "api-design",
+          "title": "API Design",
+          "obligation": "Mandatory",
+          "expected": "Good",
+          "timeBudget": "10 min",
+          "sessionQuestionCount": 4,
+          "questions": [
+            {
+              "id": "api-design-q1",
+              "kind": "technical_question",
+              "question": "Design a REST API for a hotel booking system (entities: Hotel, Room, Booking). Name the endpoints, HTTP methods, and relevant status codes.",
+              "group": "resource-design",
+              "complexity": 3,
+              "sourceOrder": 1,
+              "modelAnswer": "```\r\nGET    /hotels\r\nGET    /hotels/{hotelId}\r\nGET    /hotels/{hotelId}/rooms\r\nGET    /hotels/{hotelId}/rooms/{roomId}\r\nPOST   /bookings\r\nGET    /bookings/{bookingId}\r\nPATCH  /bookings/{bookingId}\r\nDELETE /bookings/{bookingId}\r\nGET    /users/{userId}/bookings\r\n```\r\nUse `201 Created` for booking creation with a `Location` header, `404` for missing resources, `409` for room-conflict scenarios, `422` for business-rule violations, and `503` when a downstream dependency makes the operation unavailable.",
+              "followUps": [
+                "How would you model room availability search between two dates?",
+                "How would you make booking creation idempotent?"
+              ],
+              "strongSignals": [
+                "Uses resource-oriented naming, sensible methods, and meaningful status codes."
+              ],
+              "weakSignals": [
+                "Uses POST for everything and cannot distinguish 409 from 422."
+              ]
+            },
+            {
+              "id": "api-design-q2",
+              "kind": "technical_question",
+              "question": "What is API idempotency and how do you implement it for a payment endpoint?",
+              "group": "api-reliability",
+              "complexity": 3,
+              "sourceOrder": 2,
+              "modelAnswer": "Idempotency means repeating the same request has the same effect as sending it once. For payments, the usual pattern is an `Idempotency-Key` generated by the client and stored by the server alongside the outcome. On retry, the server returns the stored response instead of charging again. The tricky part is handling concurrent requests with the same key and deciding retention periods that exceed the retry window.",
+              "followUps": [
+                "What happens if two requests with the same key arrive simultaneously?",
+                "How long should idempotency keys be retained?"
+              ],
+              "strongSignals": [
+                "Connects the concept to duplicate-charge prevention and race handling."
+              ],
+              "weakSignals": [
+                "Knows the word but cannot describe any storage or concurrency strategy."
+              ]
+            },
+            {
+              "id": "api-design-q3",
+              "kind": "technical_question",
+              "question": "What are the common strategies for versioning a REST API? What are the trade-offs?",
+              "group": "versioning",
+              "complexity": 3,
+              "sourceOrder": 3,
+              "modelAnswer": "URL versioning is explicit and operationally simple, header-based versioning keeps URLs cleaner, and content negotiation is powerful but more complex for tooling and support. The deeper principle is that versioning exists to preserve consumer trust: avoid breaking existing clients and provide a clear deprecation path. Good answers compare not only elegance, but discoverability, caching, routing, and migration cost.",
+              "followUps": [
+                "How do you communicate API deprecation to consumers?",
+                "What is the difference between a breaking and a non-breaking API change?"
+              ],
+              "strongSignals": [
+                "Covers multiple strategies and anchors the discussion in backward compatibility."
+              ],
+              "weakSignals": [
+                "Knows only `/v1` and cannot discuss client impact."
+              ]
+            },
+            {
+              "id": "api-design-q4",
+              "kind": "technical_question",
+              "question": "What does contract-first API design with OpenAPI change in the delivery workflow?",
+              "group": "api-contracts",
+              "complexity": 3,
+              "sourceOrder": 4,
+              "modelAnswer": "Contract-first means the team agrees on the interface before implementing handlers, which clarifies ownership, validation rules, status codes, and payloads earlier. OpenAPI also enables client generation, mock servers, and automated contract checks. The trade-off is that the contract becomes a real artifact that must be versioned and reviewed carefully; otherwise teams generate stale docs and pretend they are authoritative.",
+              "followUps": [
+                "How would you review an OpenAPI change in a pull request?",
+                "When is code-first documentation still acceptable?"
+              ],
+              "strongSignals": [
+                "Understands that contract-first changes team workflow, not just documentation output."
+              ],
+              "weakSignals": [
+                "Treats OpenAPI only as something generated at the end."
+              ]
+            },
+            {
+              "id": "api-design-q5",
+              "kind": "technical_question",
+              "question": "How do you evolve an API while preserving backward compatibility for existing consumers?",
+              "group": "versioning",
+              "complexity": 4,
+              "sourceOrder": 5,
+              "modelAnswer": "Prefer additive changes first: new optional fields, new endpoints, and new enum values handled safely by clients. Avoid changing semantics silently, repurposing fields, or tightening validation in ways old clients cannot satisfy. Strong teams track consumers, publish deprecation windows, use compatibility tests, and design tolerant readers so the API can evolve without synchronized releases across every dependent system.",
+              "followUps": [
+                "Why are enum changes surprisingly dangerous for some clients?",
+                "How would you detect which consumers still rely on a deprecated field?"
+              ],
+              "strongSignals": [
+                "Talks about compatibility at both schema and consumer-operation levels."
+              ],
+              "weakSignals": [
+                "Thinks adding `/v2` alone solves every compatibility problem."
+              ]
+            },
+            {
+              "id": "api-design-q6",
+              "kind": "technical_question",
+              "question": "When would you choose gRPC over REST for service-to-service communication?",
+              "group": "protocol-selection",
+              "complexity": 4,
+              "sourceOrder": 6,
+              "modelAnswer": "gRPC is attractive for high-throughput internal traffic, strict contracts, streaming, and polyglot environments that benefit from generated clients. REST stays attractive for public APIs, human debuggability, caching, and broad tool support. The real decision is not binary; it depends on who the clients are, how much the contract must constrain them, and whether the organisation is ready to support Protobuf tooling and operational visibility around gRPC.",
+              "followUps": [
+                "What is Protobuf and what does a `.proto` file buy you?",
+                "What changes about versioning when the contract is generated code?"
+              ],
+              "strongSignals": [
+                "Frames the choice around clients, tooling, and operational constraints."
+              ],
+              "weakSignals": [
+                "Defaults to one protocol for every use case."
+              ]
+            },
+            {
+              "id": "api-design-q7",
+              "kind": "technical_question",
+              "question": "How do you decide between GraphQL and REST for a product with multiple front ends and evolving data needs?",
+              "group": "protocol-selection",
+              "complexity": 4,
+              "sourceOrder": 7,
+              "modelAnswer": "GraphQL shines when different clients need flexible reads over the same graph of data and the cost of over-fetching or coordinating many REST calls is high. REST remains simpler for cacheability, operational visibility, and coarse-grained resource boundaries. GraphQL introduces resolver complexity, N+1 risks, schema governance work, and a different security posture, so the decision should be driven by client needs rather than novelty.",
+              "followUps": [
+                "What causes N+1 problems in GraphQL resolvers?",
+                "How would you enforce field-level authorisation in GraphQL?"
+              ],
+              "strongSignals": [
+                "Understands both client flexibility and backend complexity."
+              ],
+              "weakSignals": [
+                "Treats GraphQL as a universal upgrade from REST."
+              ]
+            },
+            {
+              "id": "api-design-q8",
+              "kind": "technical_question",
+              "question": "What role does chaos engineering play in API design and operation, and what is a safe first experiment?",
+              "group": "api-reliability",
+              "complexity": 4,
+              "sourceOrder": 8,
+              "modelAnswer": "Chaos engineering validates resilience assumptions by injecting controlled failure, such as latency, dependency errors, or dropped traffic, and observing whether timeouts, retries, and fallbacks behave as intended. For APIs, a safe start is usually a non-production environment or a tiny canary slice with one carefully chosen dependency and clear rollback criteria. The goal is not disruption for its own sake; it is learning whether the real system matches the architecture diagrams.",
+              "followUps": [
+                "What safeguards should exist before running chaos experiments near production traffic?",
+                "What signals would tell you the experiment found a real design weakness?"
+              ],
+              "strongSignals": [
+                "Treats chaos work as hypothesis-driven resilience validation."
+              ],
+              "weakSignals": [
+                "Equates chaos engineering with randomly shutting things off."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "data-storages",
+          "title": "Data Storages",
+          "obligation": "Mandatory",
+          "expected": "Good",
+          "timeBudget": "10 min",
+          "sessionQuestionCount": 4,
+          "questions": [
+            {
+              "id": "data-storages-q1",
+              "kind": "technical_question",
+              "question": "What are ACID properties? Give a real example where violating one causes a problem.",
+              "group": "transactions",
+              "complexity": 3,
+              "sourceOrder": 1,
+              "modelAnswer": "Atomicity means all-or-nothing, consistency means transactions preserve valid constraints, isolation controls interference between concurrent work, and durability means committed data survives crashes. Good answers ground each property in a concrete failure: lost money in a bank transfer, oversold inventory, or a committed record disappearing after a crash. Senior candidates should also recognise that systems often relax isolation or distribute consistency for performance and availability reasons.",
+              "followUps": [
+                "What anomalies do common isolation levels allow?",
+                "What is a phantom read and which isolation level prevents it?"
+              ],
+              "strongSignals": [
+                "Gives concrete examples and understands where real systems weaken guarantees."
+              ],
+              "weakSignals": [
+                "Recites the acronym without any operational consequence."
+              ]
+            },
+            {
+              "id": "data-storages-q2",
+              "kind": "technical_question",
+              "question": "Describe B-tree, hash, and covering indexes. When would you use each?",
+              "group": "indexing",
+              "complexity": 3,
+              "sourceOrder": 2,
+              "modelAnswer": "B-tree indexes are the general-purpose default because they support equality, range queries, and ordering. Hash indexes optimise equality lookups but are unsuitable for range scans. Covering indexes include all columns a query needs so the engine can answer from the index alone. The senior-level nuance is balancing read gains against write amplification and storage overhead.",
+              "followUps": [
+                "What is the leftmost-prefix rule for composite indexes?",
+                "Why can too many indexes hurt write-heavy systems?"
+              ],
+              "strongSignals": [
+                "Explains access patterns, not just definitions."
+              ],
+              "weakSignals": [
+                "Recommends indexing every column by default."
+              ]
+            },
+            {
+              "id": "data-storages-q3",
+              "kind": "technical_question",
+              "question": "How do you read and use a database EXPLAIN plan to diagnose a slow query?",
+              "group": "query-optimization",
+              "complexity": 3,
+              "sourceOrder": 3,
+              "modelAnswer": "Start by checking whether the plan shape matches the intended access path: large sequential scans, unexpected nested loops, or expensive sorts often point to missing indexes or poor cardinality estimates. With `EXPLAIN ANALYZE`, compare estimated rows to actual rows because major divergence usually means stale or misleading statistics. Strong engineers use the plan to reason about data volume, join order, and selectivity rather than treating it as an opaque wall of text.",
+              "followUps": [
+                "What does it mean if the planner estimates 1 row and the actual is 1 million?",
+                "What's the difference between `EXPLAIN` and `EXPLAIN ANALYZE`?"
+              ],
+              "strongSignals": [
+                "Looks for plan shape, row-estimate mismatch, and missing supporting indexes."
+              ],
+              "weakSignals": [
+                "Has never used EXPLAIN and jumps straight to random indexing."
+              ]
+            },
+            {
+              "id": "data-storages-q4",
+              "kind": "technical_question",
+              "question": "What problems do read replicas solve, and what new consistency issues do they introduce?",
+              "group": "replication",
+              "complexity": 3,
+              "sourceOrder": 4,
+              "modelAnswer": "Read replicas help offload primary databases and improve read scalability, reporting, and geographic distribution. The trade-off is replication lag, which means a write may succeed on the primary while a subsequent read from a replica still shows stale data. Senior engineers should discuss read-after-write expectations, routing rules, and when some queries must stay on the primary despite the availability of replicas.",
+              "followUps": [
+                "How would you handle a user who must immediately see data they just wrote?",
+                "What metrics would you monitor for replica health?"
+              ],
+              "strongSignals": [
+                "Immediately raises lag, consistency windows, and routing strategy."
+              ],
+              "weakSignals": [
+                "Describes replicas only as free scalability."
+              ]
+            },
+            {
+              "id": "data-storages-q5",
+              "kind": "technical_question",
+              "question": "Explain the CAP theorem and give a real-world example of a trade-off decision it drives.",
+              "group": "distributed-data",
+              "complexity": 4,
+              "sourceOrder": 5,
+              "modelAnswer": "In a partitioned distributed system, the meaningful trade-off is usually consistency versus availability because partition tolerance is not optional. CP systems reject or delay some requests to preserve correctness; AP systems keep responding and reconcile later. The important part is matching that trade-off to the domain: a bank ledger and a shopping cart do not tolerate the same inconsistency window.",
+              "followUps": [
+                "Where does a traditional single-node RDBMS fit into CAP discussions?",
+                "What is BASE and how does it contrast with ACID?"
+              ],
+              "strongSignals": [
+                "Frames CAP as a design trade-off under partitions, not a memorised \"pick two.\""
+              ],
+              "weakSignals": [
+                "Recites the theorem without any domain judgment."
+              ]
+            },
+            {
+              "id": "data-storages-q6",
+              "kind": "technical_question",
+              "question": "How do you evaluate distributed transaction approaches such as 2PC, Saga, and eventual consistency patterns?",
+              "group": "distributed-data",
+              "complexity": 4,
+              "sourceOrder": 6,
+              "modelAnswer": "Two-phase commit gives stronger coordination but adds latency, coordinator fragility, and reduced availability. Saga and related eventual-consistency patterns favour local commits plus compensation, which scales operationally better but pushes complexity into workflow design, idempotency, and business semantics. A senior engineer should decide based on which invariants are truly cross-service critical and which can tolerate temporary divergence.",
+              "followUps": [
+                "Which failure mode makes 2PC operationally unattractive at scale?",
+                "When is compensation not a realistic substitute for rollback?"
+              ],
+              "strongSignals": [
+                "Compares coordination cost with business-level correctness requirements."
+              ],
+              "weakSignals": [
+                "Recommends one approach universally without discussing invariants."
+              ]
+            },
+            {
+              "id": "data-storages-q7",
+              "kind": "technical_question",
+              "question": "When does database sharding become necessary, and what costs arrive with it?",
+              "group": "partitioning",
+              "complexity": 4,
+              "sourceOrder": 7,
+              "modelAnswer": "Sharding becomes relevant when a single database node can no longer meet storage, throughput, or tenant-isolation needs even after vertical scaling, indexing, and read replicas. The benefits come with real costs: cross-shard joins are hard, rebalancing is painful, unique constraints become harder, and operational tooling gets more complex. Strong answers discuss shard keys, hotspot risk, and how application behaviour changes once data locality matters.",
+              "followUps": [
+                "What makes a shard key good or dangerous?",
+                "How would you migrate from one shard strategy to another?"
+              ],
+              "strongSignals": [
+                "Talks about data distribution, hotspots, and operational migration cost."
+              ],
+              "weakSignals": [
+                "Suggests sharding as the first response to any slow query."
+              ]
+            },
+            {
+              "id": "data-storages-q8",
+              "kind": "technical_question",
+              "question": "What is write-ahead logging, and why is it fundamental for durability and replication?",
+              "group": "storage-internals",
+              "complexity": 4,
+              "sourceOrder": 8,
+              "modelAnswer": "Write-ahead logging means changes are recorded in an append-only log before the main data pages are updated. That ordering allows crash recovery because the database can replay or roll back operations after a failure. WAL also underpins replication and point-in-time recovery because the log becomes a durable, ordered stream of changes. Senior candidates should connect WAL to both correctness and operational tooling.",
+              "followUps": [
+                "How does WAL help recover after a crash in the middle of a transaction?",
+                "Why can aggressive durability settings affect latency?"
+              ],
+              "strongSignals": [
+                "Links WAL to crash recovery, replication, and fsync trade-offs."
+              ],
+              "weakSignals": [
+                "Knows the acronym but cannot explain why ordering matters."
+              ]
+            },
+            {
+              "id": "data-storages-q9",
+              "kind": "technical_question",
+              "question": "When are multi-model databases useful, and what risks do they introduce compared with specialised stores?",
+              "group": "data-modeling",
+              "complexity": 4,
+              "sourceOrder": 9,
+              "modelAnswer": "Multi-model databases are useful when one product genuinely needs document, key-value, graph, or search-style access patterns under a shared operational platform. They can simplify integration and reduce data duplication, but they often make trade-offs in query power, operational maturity, or performance compared with specialised systems. A senior answer should weigh consolidation benefits against the risk of choosing a platform that is mediocre at every critical workload.",
+              "followUps": [
+                "What signals tell you one multi-model platform is enough for the product?",
+                "When is it healthier to keep separate specialised stores?"
+              ],
+              "strongSignals": [
+                "Evaluates fit by workload and operational burden rather than by feature checklist alone."
+              ],
+              "weakSignals": [
+                "Assumes one database product should handle every use case by default."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "testing",
+          "title": "Testing",
+          "obligation": "Mandatory",
+          "expected": "Good",
+          "timeBudget": "8 min",
+          "sessionQuestionCount": 4,
+          "questions": [
+            {
+              "id": "testing-q1",
+              "kind": "technical_question",
+              "question": "What is the difference between white-box and black-box testing? When is each appropriate?",
+              "group": "testing-fundamentals",
+              "complexity": 3,
+              "sourceOrder": 1,
+              "modelAnswer": "Black-box tests verify externally visible behaviour without caring about implementation details, which makes them resilient to refactoring. White-box tests target internal paths, branches, or state transitions and are useful when specific logic needs precision or error handling must be exercised deliberately. Strong engineers know both styles matter and that good unit tests often stay black-box even when written close to the code.",
+              "followUps": [
+                "What is grey-box testing?",
+                "If implementation changes but behaviour stays the same, should the test break?"
+              ],
+              "strongSignals": [
+                "Applies the distinction to real testing layers rather than textbook definitions."
+              ],
+              "weakSignals": [
+                "Knows only the unit-vs-integration vocabulary."
+              ]
+            },
+            {
+              "id": "testing-q2",
+              "kind": "technical_question",
+              "question": "When does TDD help, and when is it overkill?",
+              "group": "testing-strategy",
+              "complexity": 3,
+              "sourceOrder": 2,
+              "modelAnswer": "TDD helps most when behaviour is clear enough to specify and the design benefits from being exercised from the caller's perspective first. It is less useful during exploratory spikes, integration-heavy glue code, or very UI-driven work where test scaffolding overwhelms the design benefit. A strong answer is pragmatic: use TDD where it improves feedback and design quality, not as a ritual detached from context.",
+              "followUps": [
+                "How does TDD relate to coverage? Does high coverage guarantee good tests?",
+                "How would you apply TDD to a Spring REST controller?"
+              ],
+              "strongSignals": [
+                "Gives a nuanced answer and mentions design feedback, not only defect prevention."
+              ],
+              "weakSignals": [
+                "Says TDD is always right or always wasteful."
+              ]
+            },
+            {
+              "id": "testing-q3",
+              "kind": "technical_question",
+              "question": "How do you write an integration test for a service that uses PostgreSQL?",
+              "group": "integration-testing",
+              "complexity": 3,
+              "sourceOrder": 3,
+              "modelAnswer": "Use Testcontainers so tests run against a real PostgreSQL instance, not an in-memory substitute with different SQL behaviour. Wire the container into Spring with dynamic properties, run migrations, and test the repository or service through real persistence boundaries. The point is to validate dialect-specific SQL, mappings, and transaction behaviour that H2-style shortcuts often hide.",
+              "followUps": [
+                "What is the performance cost of Testcontainers and how do you mitigate it?",
+                "How do you test a service that calls an external REST API?"
+              ],
+              "strongSignals": [
+                "Knows Testcontainers and why a real database matters."
+              ],
+              "weakSignals": [
+                "Defaults to H2 for everything without understanding the mismatch risk."
+              ]
+            },
+            {
+              "id": "testing-q4",
+              "kind": "technical_question",
+              "question": "How do you judge test coverage quality rather than just coverage quantity?",
+              "group": "test-metrics",
+              "complexity": 3,
+              "sourceOrder": 4,
+              "modelAnswer": "Coverage tells you which lines executed, not whether important behaviour was meaningfully asserted. High-quality coverage exercises critical paths, failure modes, boundaries, and business rules with assertions that would fail for the right reasons. Low-quality coverage often comes from shallow happy-path tests that execute code incidentally. Senior engineers treat coverage as a signal, not the target.",
+              "followUps": [
+                "What is a misleading example of 90% coverage?",
+                "How would you review a PR with rising coverage but weak assertions?"
+              ],
+              "strongSignals": [
+                "Separates execution metrics from confidence in behaviour."
+              ],
+              "weakSignals": [
+                "Uses one coverage threshold as a universal proxy for quality."
+              ]
+            },
+            {
+              "id": "testing-q5",
+              "kind": "technical_question",
+              "question": "Describe a testing strategy for a new microservice. What layers do you test and what do you mock?",
+              "group": "testing-strategy",
+              "complexity": 4,
+              "sourceOrder": 5,
+              "modelAnswer": "A balanced strategy usually includes unit tests for core domain logic, repository tests against a real database, API/controller tests for serialization and validation, end-to-end or slice-based integration tests, and contract tests for external consumers if needed. Mock external systems and unstable dependencies; avoid mocking the parts whose behaviour you actually need confidence in, such as your own domain rules or ORM mappings. The senior-level skill is choosing the cheapest layer that still gives trustworthy feedback.",
+              "followUps": [
+                "How do you decide what percentage of coverage is enough?",
+                "What is WireMock and when would you use it?"
+              ],
+              "strongSignals": [
+                "Presents a layered strategy and explains mock boundaries intentionally."
+              ],
+              "weakSignals": [
+                "Says \"just write unit tests\" or mocks the database by default."
+              ]
+            },
+            {
+              "id": "testing-q6",
+              "kind": "technical_question",
+              "question": "What is property-based testing, and where does it outperform example-based tests?",
+              "group": "test-design",
+              "complexity": 4,
+              "sourceOrder": 6,
+              "modelAnswer": "Property-based testing generates many inputs and checks an invariant, such as reversibility, ordering, or conservation, rather than only a few hand-picked examples. It is especially useful for parsers, algorithms, serialization, and edge-heavy domain rules where surprising inputs expose bugs. The challenge is finding meaningful properties and shrinking failures into examples humans can debug.",
+              "followUps": [
+                "What makes a property weak or misleading?",
+                "Where would property-based testing be unnecessary overhead?"
+              ],
+              "strongSignals": [
+                "Understands invariants and can name domains where random input exploration adds real value."
+              ],
+              "weakSignals": [
+                "Thinks it is just \"more unit tests with random numbers.\""
+              ]
+            },
+            {
+              "id": "testing-q7",
+              "kind": "technical_question",
+              "question": "What problem does contract testing with Pact solve in a microservice ecosystem?",
+              "group": "contract-testing",
+              "complexity": 4,
+              "sourceOrder": 7,
+              "modelAnswer": "Contract testing verifies that a provider and its consumers agree on the interface without needing full end-to-end environments for every change. Consumer-driven contracts are especially useful when multiple clients depend on a service and regressions must be caught early in CI. They do not replace integration testing, but they reduce integration surprises by making the expected request-response contract explicit and executable.",
+              "followUps": [
+                "What kinds of bugs can contract tests miss?",
+                "How do you keep contracts from becoming stale or over-specified?"
+              ],
+              "strongSignals": [
+                "Understands where contract tests fit between unit tests and full integration."
+              ],
+              "weakSignals": [
+                "Thinks Pact eliminates the need for other integration checks."
+              ]
+            },
+            {
+              "id": "testing-q8",
+              "kind": "technical_question",
+              "question": "How would you use JMH to benchmark Java code, and why is naive microbenchmarking dangerous?",
+              "group": "performance-testing",
+              "complexity": 4,
+              "sourceOrder": 8,
+              "modelAnswer": "JMH exists because the JVM optimizes aggressively, which makes handwritten loop timing misleading. It handles warm-up, measurement iterations, forks, and common pitfalls such as dead-code elimination. Senior engineers use it when low-level performance decisions matter, but they also know microbenchmarks answer narrow questions and must be connected back to production workload characteristics before changing architecture.",
+              "followUps": [
+                "What is dead-code elimination in the context of benchmarking?",
+                "Why can a microbenchmark win still fail to improve end-to-end latency?"
+              ],
+              "strongSignals": [
+                "Knows why JMH exists and where benchmark results can mislead."
+              ],
+              "weakSignals": [
+                "Times code with `System.nanoTime()` in a for-loop and calls it done."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "software-dev-processes",
+          "title": "Software Dev Processes",
+          "obligation": "Mandatory",
+          "expected": "Good",
+          "timeBudget": "7 min",
+          "sessionQuestionCount": 4,
+          "questions": [
+            {
+              "id": "software-dev-processes-q1",
+              "kind": "technical_question",
+              "question": "What makes a code review effective? What should and shouldn't you flag?",
+              "group": "collaboration",
+              "complexity": 3,
+              "sourceOrder": 1,
+              "modelAnswer": "Effective reviews focus on correctness, design fit, maintainability, security, and test adequacy. They should avoid style nits that automation can handle and should explain the why behind meaningful comments. At senior level, code review is both a quality gate and a mentoring tool, so tone, prioritisation, and clarity matter as much as technical sharpness.",
+              "followUps": [
+                "How do you handle a code review where you fundamentally disagree with the author?",
+                "What review anti-pattern have you seen and how did you address it?"
+              ],
+              "strongSignals": [
+                "Separates style from substance and treats review as collaborative learning."
+              ],
+              "weakSignals": [
+                "Reviews everything with equal weight or uses review as gatekeeping."
+              ]
+            },
+            {
+              "id": "software-dev-processes-q2",
+              "kind": "technical_question",
+              "question": "How do you estimate a feature? What techniques do you use?",
+              "group": "planning",
+              "complexity": 3,
+              "sourceOrder": 2,
+              "modelAnswer": "Break work down first, identify risks and unknowns, use relative sizing where the team already has calibration, and communicate ranges rather than false precision. Good estimation includes testing, rollout, coordination, and rework risk, not just the happy-path implementation. Senior engineers also surface which assumptions most threaten the estimate.",
+              "followUps": [
+                "What do you do when you realise mid-sprint that your estimate was wrong?",
+                "How do you estimate something the team has never done before?"
+              ],
+              "strongSignals": [
+                "Uses decomposition, ranges, and risk communication."
+              ],
+              "weakSignals": [
+                "Guesses a date from intuition without exposing assumptions."
+              ]
+            },
+            {
+              "id": "software-dev-processes-q3",
+              "kind": "technical_question",
+              "question": "How do you approach managing technical debt?",
+              "group": "engineering-management",
+              "complexity": 3,
+              "sourceOrder": 3,
+              "modelAnswer": "Technical debt should be treated as an investment trade-off, not a moral failure. Senior engineers distinguish intentional shortcuts from accidental degradation, document the debt, and translate its cost into delivery impact, incident rate, or change friction so product partners can prioritise it rationally. The goal is not zero debt; it is conscious, visible debt with a plan.",
+              "followUps": [
+                "How do you convince a product manager to prioritise technical debt?",
+                "What's the difference between refactoring and rewriting?"
+              ],
+              "strongSignals": [
+                "Quantifies impact and explains how debt affects delivery."
+              ],
+              "weakSignals": [
+                "Either ignores debt entirely or wants to stop all feature work to \"clean everything up.\""
+              ]
+            },
+            {
+              "id": "software-dev-processes-q4",
+              "kind": "technical_question",
+              "question": "What is an ADR, and when does writing one improve engineering decisions?",
+              "group": "decision-records",
+              "complexity": 3,
+              "sourceOrder": 4,
+              "modelAnswer": "An Architecture Decision Record captures a significant technical decision, its context, the chosen option, and the trade-offs or alternatives considered. ADRs are most useful when the decision will affect multiple teams, endure for a long time, or be questioned later. They reduce rediscovery and help newcomers understand why the system looks the way it does, provided they stay short and current.",
+              "followUps": [
+                "What decisions are too small to justify an ADR?",
+                "How do you keep ADRs from becoming stale documentation?"
+              ],
+              "strongSignals": [
+                "Sees ADRs as decision memory, not bureaucracy."
+              ],
+              "weakSignals": [
+                "Wants an ADR for every minor code choice or sees no value in recording rationale."
+              ]
+            },
+            {
+              "id": "software-dev-processes-q5",
+              "kind": "technical_question",
+              "question": "What SonarQube metrics matter most and which should you be cautious about relying on?",
+              "group": "quality-metrics",
+              "complexity": 4,
+              "sourceOrder": 5,
+              "modelAnswer": "Security issues, likely runtime bugs, and severe maintainability findings usually deserve the most attention because they change risk materially. Coverage and Sonar's debt estimates are useful signals but weak as standalone goals. A senior answer should explain that quality gates must fit the project context and that tool output supports engineering judgment rather than replacing it.",
+              "followUps": [
+                "What is a quality gate and how would you configure one for a new service?",
+                "How do you handle false positives without training the team to ignore the tool?"
+              ],
+              "strongSignals": [
+                "Prioritises risk-bearing findings and is sceptical of simplistic coverage targets."
+              ],
+              "weakSignals": [
+                "Treats a green dashboard as proof of good engineering."
+              ]
+            },
+            {
+              "id": "software-dev-processes-q6",
+              "kind": "technical_question",
+              "question": "What do DORA metrics measure, and how would you stop a team from gaming them?",
+              "group": "delivery-metrics",
+              "complexity": 4,
+              "sourceOrder": 6,
+              "modelAnswer": "DORA metrics track delivery throughput and stability through deployment frequency, lead time for changes, change failure rate, and time to restore service. They are useful because they connect engineering process to outcome, but they are easy to game if used as a simplistic scorecard. The right use is trend analysis plus context: improving flow and resilience, not pressuring teams into smaller but riskier changes or hiding incidents.",
+              "followUps": [
+                "Which DORA metric tends to get distorted most easily?",
+                "How would you explain a worsening change failure rate during a necessary platform migration?"
+              ],
+              "strongSignals": [
+                "Understands both the value and the behavioural distortions metrics can create."
+              ],
+              "weakSignals": [
+                "Treats DORA as a leaderboard with no nuance."
+              ]
+            },
+            {
+              "id": "software-dev-processes-q7",
+              "kind": "technical_question",
+              "question": "What makes a postmortem genuinely blameless, and why does that matter?",
+              "group": "incident-processes",
+              "complexity": 4,
+              "sourceOrder": 7,
+              "modelAnswer": "A blameless postmortem focuses on system conditions, decision context, and process gaps rather than assigning personal fault. That matters because people hide information when they expect punishment, which makes the organisation learn less from the incident. The goal is not absence of accountability; it is creating conditions where root causes, contributing factors, and durable fixes can be discussed honestly.",
+              "followUps": [
+                "How do you keep \"blameless\" from becoming \"nobody owns the fix\"?",
+                "What signals show the team is not psychologically safe during incident review?"
+              ],
+              "strongSignals": [
+                "Balances psychological safety with clear action ownership."
+              ],
+              "weakSignals": [
+                "Equates blamelessness with avoiding hard conversations."
+              ]
+            },
+            {
+              "id": "software-dev-processes-q8",
+              "kind": "technical_question",
+              "question": "When does it make sense to create an internal platform team, and what failure mode should you watch for?",
+              "group": "org-design",
+              "complexity": 4,
+              "sourceOrder": 8,
+              "modelAnswer": "A platform team makes sense when many product teams repeatedly solve the same infrastructure, deployment, security, or developer-experience problems. The platform should provide paved roads and self-service capabilities, not become a ticket queue that recentralises delivery. The failure mode to watch for is building a platform nobody wants because it optimises for platform-team preferences rather than developer usability.",
+              "followUps": [
+                "What metrics would show whether the platform is actually helping teams?",
+                "How do you prevent the platform team from becoming a bottleneck?"
+              ],
+              "strongSignals": [
+                "Understands platform engineering as product thinking for internal users."
+              ],
+              "weakSignals": [
+                "Defines success by tool creation rather than adoption and reduced friction."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "infrastructure",
+          "title": "Infrastructure",
+          "obligation": "Mandatory",
+          "expected": "Good",
+          "timeBudget": "5 min",
+          "sessionQuestionCount": 3,
+          "questions": [
+            {
+              "id": "infrastructure-q1",
+              "kind": "technical_question",
+              "question": "What are Docker multi-stage builds and why do you use them?",
+              "group": "containers",
+              "complexity": 3,
+              "sourceOrder": 1,
+              "modelAnswer": "Multi-stage builds separate build-time tooling from runtime artifacts by using more than one `FROM` stage in the Dockerfile. That reduces final image size, attack surface, and pull time because the runtime image contains only what is needed to execute the application. Senior candidates should also mention reproducibility, cache efficiency, and the importance of not baking secrets or unnecessary tools into the shipped image.",
+              "followUps": [
+                "What is a distroless image and when would you use it?",
+                "How do you avoid leaking secrets during image builds?"
+              ],
+              "strongSignals": [
+                "Understands build/runtime separation and security implications."
+              ],
+              "weakSignals": [
+                "Focuses only on syntax and cannot explain why image minimisation matters."
+              ]
+            },
+            {
+              "id": "infrastructure-q2",
+              "kind": "technical_question",
+              "question": "What is the difference between IaaS, PaaS, and managed services? Give an example of when you'd choose each.",
+              "group": "cloud-models",
+              "complexity": 3,
+              "sourceOrder": 2,
+              "modelAnswer": "IaaS gives the most control and the most operational responsibility, PaaS abstracts more of the runtime to speed delivery, and managed services offload a specific capability such as databases or queues almost completely. The decision depends on how much differentiation the infrastructure layer creates versus how much undifferentiated operational work it adds. Strong answers give examples and discuss vendor coupling alongside productivity.",
+              "followUps": [
+                "Where does FaaS/serverless fit in this model?",
+                "What are the risks of leaning too heavily on managed services?"
+              ],
+              "strongSignals": [
+                "Distinguishes control from operational burden with concrete examples."
+              ],
+              "weakSignals": [
+                "Treats the categories as interchangeable cloud terminology."
+              ]
+            },
+            {
+              "id": "infrastructure-q3",
+              "kind": "technical_question",
+              "question": "Explain Kubernetes pods, deployments, and services. How do they relate?",
+              "group": "kubernetes-basics",
+              "complexity": 3,
+              "sourceOrder": 3,
+              "modelAnswer": "Pods are the runtime units that hold one or more containers, deployments manage the desired replica set and rolling updates, and services provide stable network access to matching pods. The key relationship is declarative orchestration: deployments ensure pods exist, and services route traffic to the right group through labels. Candidates should also know that pods are ephemeral and should not be treated like pets.",
+              "followUps": [
+                "What is the difference between a liveness probe and a readiness probe?",
+                "How does Kubernetes perform a rolling deployment?"
+              ],
+              "strongSignals": [
+                "Explains all three clearly and understands selector-based routing."
+              ],
+              "weakSignals": [
+                "Confuses pods with containers or services with deployments."
+              ]
+            },
+            {
+              "id": "infrastructure-q4",
+              "kind": "technical_question",
+              "question": "How does the Kubernetes Horizontal Pod Autoscaler work, and what common mistakes make it ineffective?",
+              "group": "kubernetes-operations",
+              "complexity": 4,
+              "sourceOrder": 4,
+              "modelAnswer": "HPA scales replica count based on observed metrics such as CPU, memory, or custom application signals. It works best when requests and limits are sensible, startup and readiness behaviour are understood, and the chosen metric actually reflects user-facing load. Common mistakes include autoscaling on the wrong metric, ignoring downstream bottlenecks such as databases, and forgetting that more pods do not help if the application is single-threaded or the queue is elsewhere.",
+              "followUps": [
+                "When would a custom metric be better than CPU for HPA?",
+                "Why can autoscaling amplify instability if readiness is misconfigured?"
+              ],
+              "strongSignals": [
+                "Connects scaling logic to workload characteristics and bottlenecks."
+              ],
+              "weakSignals": [
+                "Thinks HPA is a universal fix for latency."
+              ]
+            },
+            {
+              "id": "infrastructure-q5",
+              "kind": "technical_question",
+              "question": "What is the sidecar pattern, and when is it worth the extra operational overhead?",
+              "group": "service-runtime",
+              "complexity": 4,
+              "sourceOrder": 5,
+              "modelAnswer": "A sidecar places a companion container alongside the main application container to provide supporting behaviour such as proxying, log shipping, secret refresh, or service-mesh functions. It is useful when cross-cutting runtime concerns must be standardised independently of the application code, but it adds resource overhead and more moving parts to debug. Strong engineers weigh the benefit of standardisation against the cost of every pod becoming more complex.",
+              "followUps": [
+                "What kinds of problems should stay inside the application instead of moving to a sidecar?",
+                "How does a sidecar affect startup sequencing and observability?"
+              ],
+              "strongSignals": [
+                "Understands both the benefits and the debugging cost of sidecars."
+              ],
+              "weakSignals": [
+                "Recommends sidecars for any reusable functionality."
+              ]
+            },
+            {
+              "id": "infrastructure-q6",
+              "kind": "technical_question",
+              "question": "How do you manage secrets in containerised and Kubernetes-based systems without leaking them into images or source control?",
+              "group": "security-ops",
+              "complexity": 4,
+              "sourceOrder": 6,
+              "modelAnswer": "Secrets should be injected at runtime through a controlled mechanism such as a secrets manager, Kubernetes Secrets with additional controls, or an external operator that synchronises them securely. They should not be baked into images, committed to source, or passed casually through build logs. Senior answers also cover rotation, access policy, auditability, and how developers work locally without normalising bad practices.",
+              "followUps": [
+                "What are the limits of plain Kubernetes Secrets from a security perspective?",
+                "How would you rotate a database password with minimal downtime?"
+              ],
+              "strongSignals": [
+                "Talks about runtime injection, rotation, and audit policy."
+              ],
+              "weakSignals": [
+                "Mentions only environment variables and ignores secret lifecycle."
+              ]
+            },
+            {
+              "id": "infrastructure-q7",
+              "kind": "technical_question",
+              "question": "Blue-green vs canary deployments — what trade-offs drive the choice?",
+              "group": "deployment-strategies",
+              "complexity": 4,
+              "sourceOrder": 7,
+              "modelAnswer": "Blue-green switches traffic between two full environments, which simplifies rollback but can cost more infrastructure and hide gradual-failure signals until cutover. Canary releases shift a small percentage of traffic first, which reduces blast radius and improves learning but requires stronger observability and rollout control. The right choice depends on rollback needs, traffic patterns, data compatibility, and the organisation's release maturity.",
+              "followUps": [
+                "What makes rollback harder when the new version changes data format?",
+                "What metrics must be in place before canarying safely?"
+              ],
+              "strongSignals": [
+                "Connects rollout strategy to risk management and observability."
+              ],
+              "weakSignals": [
+                "Picks a strategy solely by fashion or tooling availability."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "modern-vcs",
+          "title": "Modern VCS",
+          "obligation": "Optional",
+          "expected": "Good",
+          "timeBudget": "5 min if time allows",
+          "sessionQuestionCount": 1,
+          "questions": [
+            {
+              "id": "modern-vcs-q1",
+              "kind": "technical_question",
+              "question": "Git rebase vs merge — trade-offs and when to prefer each?",
+              "group": "git-workflows",
+              "complexity": 3,
+              "sourceOrder": 1,
+              "modelAnswer": "Merge preserves the branch topology and does not rewrite shared history, which makes it the safe default for public branches. Rebase rewrites commits onto a new base, producing a cleaner linear history but changing SHAs and therefore requiring discipline around when it is safe. Strong answers explain not just the commands, but the social contract around shared branches and reviewability.",
+              "followUps": [
+                "What is `git cherry-pick` and when would you use it?",
+                "Why is rebasing a shared branch dangerous?"
+              ],
+              "strongSignals": [
+                "Understands history rewriting, local cleanup, and collaboration risk."
+              ],
+              "weakSignals": [
+                "Advocates one command universally without team-context reasoning."
+              ]
+            },
+            {
+              "id": "modern-vcs-q2",
+              "kind": "technical_question",
+              "question": "Trunk-based development vs Gitflow — what organisational conditions make one healthier than the other?",
+              "group": "branching-strategies",
+              "complexity": 4,
+              "sourceOrder": 2,
+              "modelAnswer": "Trunk-based development works well when teams integrate frequently, keep changes small, and rely on strong automation plus feature flags. Gitflow can help when release trains, long-lived support branches, or organisational controls require more explicit branching structure, but it also increases merge debt and slows feedback. Senior engineers should tie the choice to deployment cadence, release governance, and CI maturity instead of personal preference.",
+              "followUps": [
+                "What role do feature flags play in trunk-based development?",
+                "How does long-lived branching affect integration risk?"
+              ],
+              "strongSignals": [
+                "Connects branching strategy to release process and integration frequency."
+              ],
+              "weakSignals": [
+                "Chooses a workflow because \"that's what I've always used.\""
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cicd",
+          "title": "CI/CD",
+          "obligation": "Optional",
+          "expected": "Entry",
+          "timeBudget": "5 min if time allows",
+          "sessionQuestionCount": 1,
+          "questions": [
+            {
+              "id": "cicd-q1",
+              "kind": "technical_question",
+              "question": "What does a good CI pipeline include?",
+              "group": "ci-basics",
+              "complexity": 3,
+              "sourceOrder": 1,
+              "modelAnswer": "A healthy CI pipeline checks out code, restores dependencies efficiently, builds, runs fast tests first, runs slower tests in parallel where possible, and enforces essential quality and security checks before producing deployable artifacts. The key principles are fast feedback, determinism, and treating a broken pipeline as urgent because it blocks the whole team. A strong answer also mentions that developers should be able to reproduce pipeline behaviour locally.",
+              "followUps": [
+                "What is a shift-left approach to security in CI?",
+                "Why is flaky CI more damaging than slightly slow CI?"
+              ],
+              "strongSignals": [
+                "Focuses on feedback quality, ordering, and reproducibility."
+              ],
+              "weakSignals": [
+                "Describes CI only as \"run unit tests on push.\""
+              ]
+            },
+            {
+              "id": "cicd-q2",
+              "kind": "technical_question",
+              "question": "What distinguishes a mature deployment pipeline from a pipeline that only builds artifacts?",
+              "group": "cd-strategies",
+              "complexity": 4,
+              "sourceOrder": 2,
+              "modelAnswer": "A mature deployment pipeline handles promotion across environments, policy checks, rollback or progressive delivery, environment-specific configuration, and evidence that the deployed version is healthy. Building artifacts is only the start; CD maturity is about making release operations repeatable and low-risk. Strong answers connect deployment automation to observability, approvals where needed, and safe release strategies such as canary or blue-green.",
+              "followUps": [
+                "What evidence would you require before automatically promoting to production?",
+                "How do you keep environment drift from undermining the pipeline?"
+              ],
+              "strongSignals": [
+                "Treats deployment as controlled change management, not just artifact movement."
+              ],
+              "weakSignals": [
+                "Assumes CD is automatic once a Docker image exists."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ai",
+          "title": "AI-Augmented Engineering",
+          "obligation": "Mandatory",
+          "expected": "Good",
+          "timeBudget": "8 min",
+          "sessionQuestionCount": 3,
+          "questions": [
+            {
+              "id": "ai-q1",
+              "kind": "technical_question",
+              "question": "How would you design prompts for an AI architecture review so the output stays constrained, auditable, and useful to senior engineers?",
+              "group": "prompt-engineering",
+              "complexity": 3,
+              "sourceOrder": 1,
+              "modelAnswer": "A good prompt defines the system context, the review objective, explicit constraints, the acceptable evidence sources, and the output format. For architecture review, I would ask the model to enumerate assumptions, identify trade-offs, separate observations from recommendations, and flag uncertainty explicitly. The key senior concern is making the review traceable and bounded so engineers can verify or reject it rather than treating it as authoritative architecture advice.",
+              "followUps": [
+                "What constraints would you add to stop the model from giving generic best-practice noise?",
+                "How would you ask the model to surface uncertainty instead of bluffing?"
+              ],
+              "strongSignals": [
+                "Talks about context, constraints, output schema, and verifiability."
+              ],
+              "weakSignals": [
+                "Treats prompt engineering as clever wording instead of system design for reliable output."
+              ]
+            },
+            {
+              "id": "ai-q2",
+              "kind": "technical_question",
+              "question": "Where do AI agents fit in an automated code review pipeline, and where should human reviewers still stay in the loop?",
+              "group": "agentic-workflows",
+              "complexity": 3,
+              "sourceOrder": 2,
+              "modelAnswer": "AI agents are useful for routine checks such as summarising diffs, pointing reviewers to likely risky files, classifying changes, and flagging probable policy violations before human review begins. Humans should still own correctness, architectural fit, subtle security concerns, and trade-offs that depend on team context. The best pipeline makes AI a force multiplier for reviewer attention rather than a replacement for engineering judgment.",
+              "followUps": [
+                "What kinds of review comments should an AI agent be prevented from posting automatically?",
+                "How would you measure whether the agent is improving review quality instead of adding noise?"
+              ],
+              "strongSignals": [
+                "Places AI in a support role and defines clear review boundaries."
+              ],
+              "weakSignals": [
+                "Proposes replacing human review with automated comments wholesale."
+              ]
+            },
+            {
+              "id": "ai-q3",
+              "kind": "technical_question",
+              "question": "How do you assess the security implications of AI-generated dependency configurations?",
+              "group": "ai-risk",
+              "complexity": 3,
+              "sourceOrder": 3,
+              "modelAnswer": "I would treat AI-generated dependency files as untrusted suggestions and review them for version pinning, transitive-risk expansion, license issues, unsafe repositories, and insecure defaults. I would also validate whether the generated combination matches the target runtime and whether the model invented deprecated or vulnerable packages. The senior-level point is that dependency configuration is part of the supply chain, so convenience does not reduce the need for provenance and policy controls.",
+              "followUps": [
+                "What automated checks would you require before accepting the generated configuration?",
+                "Why are \"latest version\" recommendations sometimes dangerous?"
+              ],
+              "strongSignals": [
+                "Frames dependency generation as a supply-chain security problem."
+              ],
+              "weakSignals": [
+                "Assumes generated configs are safe if the code compiles."
+              ]
+            },
+            {
+              "id": "ai-q4",
+              "kind": "technical_question",
+              "question": "How would you design a workflow where an AI agent handles routine PR checks without creating hidden risk?",
+              "group": "agentic-workflows",
+              "complexity": 4,
+              "sourceOrder": 4,
+              "modelAnswer": "I would constrain the agent to deterministic inputs, narrow responsibilities, explicit tools, and structured outputs such as checklists or risk summaries. The workflow should log prompts, artifacts, and decisions, require human approval for any state-changing action, and include feedback loops to measure false positives and false negatives. The goal is to automate repetitive triage while making the system observable enough that engineers can trust but verify it.",
+              "followUps": [
+                "Which PR checks are safe to automate first, and which should stay human-reviewed?",
+                "How would you stop the agent from silently drifting in quality over time?"
+              ],
+              "strongSignals": [
+                "Talks about scope control, audit trails, and measurable failure modes."
+              ],
+              "weakSignals": [
+                "Gives the agent broad autonomy with little monitoring or rollback."
+              ]
+            },
+            {
+              "id": "ai-q5",
+              "kind": "technical_question",
+              "question": "A senior engineer proposes replacing the team's normal test-writing practice with AI-generated tests. How do you evaluate the proposal?",
+              "group": "ai-risk",
+              "complexity": 4,
+              "sourceOrder": 5,
+              "modelAnswer": "I would evaluate it by asking what problem we are solving: speed, coverage, onboarding, or design feedback. AI can accelerate test scaffolding and broaden edge-case ideas, but replacing human test design entirely risks shallow assertions, overfitting to implementation, and false confidence from large volumes of weak tests. I would pilot it with clear quality metrics, code-review expectations, and ownership rules rather than turning it into a blanket process change.",
+              "followUps": [
+                "What metrics would convince you the experiment is helping rather than hurting?",
+                "Where are AI-generated tests most likely to fail silently?"
+              ],
+              "strongSignals": [
+                "Separates test quantity from test quality and proposes a measured experiment."
+              ],
+              "weakSignals": [
+                "Accepts or rejects the idea on principle without defining evaluation criteria."
+              ]
+            },
+            {
+              "id": "ai-q6",
+              "kind": "technical_question",
+              "question": "What governance practices should exist around AI-generated infrastructure-as-code?",
+              "group": "ai-risk",
+              "complexity": 4,
+              "sourceOrder": 6,
+              "modelAnswer": "AI-generated IaC should be reviewed under the same or stricter controls as hand-written infrastructure because it can encode security, networking, and cost mistakes at scale. Governance should include policy-as-code checks, environment guardrails, approval boundaries, provenance logging, and clear ownership for generated changes. The key is to make generation auditable and reversible instead of allowing opaque infrastructure mutations into the deployment path.",
+              "followUps": [
+                "Which infrastructure changes should never be auto-applied from generated output?",
+                "How would you audit whether AI-generated IaC is increasing operational risk over time?"
+              ],
+              "strongSignals": [
+                "Covers guardrails, approvals, and traceability for generated infrastructure changes."
+              ],
+              "weakSignals": [
+                "Treats IaC generation as low-risk because the files are still text in Git."
+              ]
+            },
+            {
+              "id": "ai-q7",
+              "kind": "technical_question",
+              "question": "How would you structure prompt chaining for a complex refactoring task, and what pitfalls would you watch for?",
+              "group": "prompt-engineering",
+              "complexity": 4,
+              "sourceOrder": 7,
+              "modelAnswer": "I would break the task into stages: codebase understanding, constraint extraction, proposed plan, implementation steps, and verification criteria. Each step should pass only the necessary context forward and require the model to restate assumptions, unresolved ambiguities, and the evidence it used. The biggest pitfalls are context drift, hidden assumptions propagating through the chain, and output that looks coherent while violating a requirement introduced earlier.",
+              "followUps": [
+                "When does prompt chaining become worse than a simpler human-driven workflow?",
+                "How would you validate that the later steps still respect the original constraints?"
+              ],
+              "strongSignals": [
+                "Designs chained prompts as a controlled workflow with validation checkpoints."
+              ],
+              "weakSignals": [
+                "Assumes splitting one big prompt into many smaller ones automatically improves reliability."
+              ]
+            },
+            {
+              "id": "ai-q8",
+              "kind": "technical_question",
+              "question": "What are the benefits and risks of AI-assisted incident response?",
+              "group": "agentic-workflows",
+              "complexity": 4,
+              "sourceOrder": 8,
+              "modelAnswer": "AI can help summarise alerts, correlate logs, propose likely failure domains, and draft incident timelines faster than humans working from scratch. The risks are overconfidence, hallucinated root causes, and accelerated spread of bad decisions during a high-pressure event. A mature approach keeps humans in command, uses AI for bounded analysis and summarisation, and preserves a clear evidence trail for every recommendation surfaced during the incident.",
+              "followUps": [
+                "What incident tasks would you explicitly forbid an AI agent from taking autonomously?",
+                "How would you verify an AI-suggested mitigation before applying it?"
+              ],
+              "strongSignals": [
+                "Uses AI to accelerate analysis while keeping high-risk actions under human control."
+              ],
+              "weakSignals": [
+                "Lets AI drive production remediation without evidence or supervision."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase-3",
+      "title": "Practical Tasks (20 min)",
+      "type": "practical",
+      "items": [
+        {
+          "id": "practical-1",
+          "kind": "practical_task",
+          "title": "REST API Design",
+          "prompt": "> Design a REST API for a simple e-commerce order service. Entities: Order, OrderItem, Product. Define: endpoints, HTTP methods, request/response structure for at least 2 endpoints, HTTP status codes, and at least one consideration for separating read from write operations.",
+          "timeBudget": "10 min",
+          "primaryArea": "api-design",
+          "evaluationCriteria": [
+            "✅ Correct HTTP methods (POST for create, PATCH for status update, GET for reads)",
+            "✅ Correct status codes (201 vs 200, 409 vs 400)",
+            "✅ Sensible resource naming (plural nouns, no verbs)",
+            "✅ Mentions separation of read/write concerns even if informally",
+            "⚠️ Uses POST for all operations",
+            "⚠️ Returns 200 for resource creation instead of 201",
+            "⚠️ No thought given to error responses or edge cases"
+          ]
+        },
+        {
+          "id": "practical-2",
+          "kind": "practical_task",
+          "title": "Concurrency Bug Fix",
+          "prompt": "```java\r\npublic class Counter {\r\n    private int count = 0;\r\n\r\n    public void increment() {\r\n        count++; // called from multiple threads\r\n    }\r\n\r\n    public int getCount() {\r\n        return count;\r\n    }\r\n}\r\n```\r\n> This code is used in a multi-threaded environment. What's wrong with it and how do you fix it?",
+          "timeBudget": "5 min",
+          "primaryArea": "java-core",
+          "evaluationCriteria": [
+            "✅ Identifies read-modify-write non-atomicity",
+            "✅ Knows AtomicInteger is preferred over synchronized for this case",
+            "✅ Explains CAS vs locking trade-off when asked",
+            "⚠️ Only adds volatile (doesn't fix the atomicity problem)",
+            "⚠️ Doesn't know why count++ is non-atomic"
+          ]
+        },
+        {
+          "id": "practical-3",
+          "kind": "practical_task",
+          "title": "SQL Query Optimisation",
+          "prompt": "```sql\r\nSELECT u.name, COUNT(o.id) as order_count\r\nFROM users u\r\nLEFT JOIN orders o ON u.id = o.user_id\r\nWHERE o.created_at > '2024-01-01'\r\nGROUP BY u.name\r\nORDER BY order_count DESC;\r\n```\r\n> This query runs slowly on a users table with 1M rows and an orders table with 50M rows. Identify the issues and propose optimisations.",
+          "timeBudget": "5 min",
+          "primaryArea": "data-storages",
+          "evaluationCriteria": [
+            "✅ Identifies the LEFT JOIN + WHERE filter logical issue",
+            "✅ Recommends a composite index on (user_id, created_at)",
+            "✅ Mentions GROUP BY should use the primary key",
+            "⚠️ Doesn't know what a covering index is",
+            "⚠️ Suggests \"just add an index to created_at\" without considering the composite"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase-4",
+      "title": "Behavioral Questions (7 min)",
+      "type": "behavioral",
+      "items": [
+        {
+          "id": "behavioral-1",
+          "kind": "behavioral_question",
+          "question": "Tell me about a time you disagreed with a technical decision made by your tech lead or architect. What did you do?",
+          "goodPatterns": [],
+          "weakPatterns": []
+        },
+        {
+          "id": "behavioral-2",
+          "kind": "behavioral_question",
+          "question": "Describe a wrong architectural decision you made. How did you discover it and what did you do?",
+          "goodPatterns": [],
+          "weakPatterns": []
+        },
+        {
+          "id": "behavioral-3",
+          "kind": "behavioral_question",
+          "question": "How have you helped a junior developer improve their code quality?",
+          "goodPatterns": [],
+          "weakPatterns": []
+        },
+        {
+          "id": "behavioral-4",
+          "kind": "behavioral_question",
+          "question": "How did you handle introducing a new technology or framework to your team?",
+          "goodPatterns": [],
+          "weakPatterns": []
+        },
+        {
+          "id": "behavioral-5",
+          "kind": "behavioral_question",
+          "question": "Describe how you've handled a production incident. What was your role?",
+          "goodPatterns": [],
+          "weakPatterns": []
+        }
+      ]
+    },
+    {
+      "id": "phase-5",
+      "title": "Wrap-Up (5 min)",
+      "type": "wrap_up",
+      "items": [
+        {
+          "id": "wrap-up-1",
+          "kind": "wrap_up_note",
+          "content": "Allow the candidate 3–4 minutes to ask questions. Note the quality of their questions — strong Senior candidates ask substantive questions.\r\n\r\n**Examples of questions strong Senior candidates ask:**\r\n1. \"What does the tech stack look like, and where do you see the most technical complexity in the system?\"\r\n2. \"How is the team structured — do engineers own services end to end, or is there a separate ops team?\"\r\n3. \"What does the incident response process look like? How does the team handle on-call?\"\r\n4. \"Is there a technical roadmap for the next 6 months — are there any major architectural decisions coming up?\"\r\n5. \"What does career growth look like from Senior — is there a defined path to Lead or Architect?\"\r\n\r\n**Closing note for interviewer:**\r\n> \"Thank you — that covers everything I wanted to go through today. We'll be in touch within [X] business days with feedback. Do you have any final questions for me?\"\r\n\r\n---"
+        }
+      ]
+    }
+  ],
+  "assessmentTemplate": {
+    "hireDecisionOptions": [
+      "Hire",
+      "No Hire",
+      "On Hold"
+    ],
+    "levelSpecificScoreFields": [],
+    "levelSpecificNoteFields": [],
+    "recommendationOptions": [
+      "Hire as Senior",
+      "Hire as Middle (strong Middle, not yet Senior)",
+      "No Hire"
+    ],
+    "thresholdReference": {
+      "minimumAverage": 4.5,
+      "minimumAreaScore": null,
+      "notes": "Mandatory areas avg ≥ 4.5, no mandatory area < 4"
+    },
+    "level": "Senior"
+  }
+}

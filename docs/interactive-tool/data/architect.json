@@ -1,0 +1,1566 @@
+{
+  "title": "Java Technical Interview Guide — Architect (TE12 / Consultant)",
+  "level": "Architect",
+  "filename": "05-architect-guide.md",
+  "duration": "1.5 hours",
+  "phases": [
+    {
+      "id": "phase-1",
+      "title": "Opening & Ice-Breakers (7 min)",
+      "type": "ice_breakers",
+      "items": [
+        {
+          "id": "icebreaker-1",
+          "kind": "ice_breaker",
+          "question": "What's the most complex architecture you've been responsible for, and what made it difficult?",
+          "purpose": "Establish true scope and decision depth",
+          "interviewerTip": "Strong answers include both technical and organizational complexity"
+        },
+        {
+          "id": "icebreaker-2",
+          "kind": "ice_breaker",
+          "question": "Tell me about a major architectural decision you later changed. Why did you change it?",
+          "purpose": "Assess adaptability and reflection",
+          "interviewerTip": "Great candidates talk about signals, data, and learning, not pride"
+        },
+        {
+          "id": "icebreaker-3",
+          "kind": "ice_breaker",
+          "question": "How do you communicate technical direction to stakeholders who are not engineers?",
+          "purpose": "Validate executive/stakeholder communication ability",
+          "interviewerTip": "Look for framing in outcomes, risk, and cost — not only technical detail"
+        },
+        {
+          "id": "icebreaker-4",
+          "kind": "ice_breaker",
+          "question": "How do you approach architectural governance across multiple teams?",
+          "purpose": "Surface system-level leadership rather than single-team leadership",
+          "interviewerTip": "Listen for standards, enablement, and decision processes, not command-and-control language"
+        },
+        {
+          "id": "icebreaker-5",
+          "kind": "ice_breaker",
+          "question": "What kinds of architectural problems do you most enjoy solving?",
+          "purpose": "Understand strengths and natural bias",
+          "interviewerTip": "Useful for interpreting later answers — some candidates are platform-heavy, others domain-heavy"
+        }
+      ]
+    },
+    {
+      "id": "phase-2",
+      "title": "Technical Deep Dive (60 min)",
+      "type": "technical",
+      "blocks": [
+        {
+          "id": null,
+          "title": "Architecture & Design",
+          "obligation": "Mandatory",
+          "expected": "Expert",
+          "timeBudget": "15 min",
+          "sessionQuestionCount": 10,
+          "questions": [
+            {
+              "id": "null-q1",
+              "kind": "technical_question",
+              "question": "Compare microservices, modular monolith, and serverless for a startup e-commerce platform. What factors drive the decision?",
+              "group": "principles",
+              "complexity": 3,
+              "sourceOrder": 1,
+              "modelAnswer": "I would optimize first for learning speed and operational simplicity. A modular monolith is often the best starting point because it preserves domain boundaries without distributed systems overhead. Microservices make sense when independent deployment, scaling, or ownership becomes a real constraint, while serverless fits bursty or event-heavy workloads when platform limits are acceptable. The decision should be driven by team size, change rate, operational maturity, and expected scaling patterns rather than by fashion.",
+              "followUps": [
+                "What signals show a modular monolith is becoming the wrong shape?",
+                "How would you avoid premature microservice decomposition?"
+              ],
+              "strongSignals": [
+                "- Anchors the choice in business and team context."
+              ],
+              "weakSignals": [
+                "- Treats microservices as the default “senior” answer."
+              ]
+            },
+            {
+              "id": "null-q2",
+              "kind": "technical_question",
+              "question": "What is hexagonal architecture, and when is it a good recommendation?",
+              "group": "patterns",
+              "complexity": 3,
+              "sourceOrder": 2,
+              "modelAnswer": "Hexagonal architecture keeps domain logic behind ports so business rules do not depend directly on HTTP, databases, or messaging adapters. It is valuable when the domain is non-trivial, integrations change often, or long-term testability and replaceability matter. It is overkill for thin CRUD services where the abstraction cost outweighs the benefit. I recommend it when it protects an important core, not as a mandatory template for every service.",
+              "followUps": [
+                "How is this different from a simple layered architecture?",
+                "What packaging choices keep a hexagonal service understandable?"
+              ],
+              "strongSignals": [
+                "- Explains dependency direction clearly."
+              ],
+              "weakSignals": [
+                "- Describes it as only a folder structure."
+              ]
+            },
+            {
+              "id": "null-q3",
+              "kind": "technical_question",
+              "question": "Model an application using event sourcing. What are the trade-offs versus traditional CRUD, and when would you avoid it?",
+              "group": "patterns",
+              "complexity": 4,
+              "sourceOrder": 3,
+              "modelAnswer": "Event sourcing stores domain events as the source of truth and derives current state through replay or projections. It is strong when auditability, temporal reasoning, or downstream event publication are first-class requirements. Compared with CRUD, it adds complexity in event versioning, replay performance, debugging, retention, and projection consistency. I avoid it when the domain is mostly simple state management and the organization does not have the operational maturity to run it well.",
+              "followUps": [
+                "How would you explain projection lag to a product leader?",
+                "What migration path would you use from CRUD to event-style auditability?"
+              ],
+              "strongSignals": [
+                "- Balances traceability benefits against real complexity."
+              ],
+              "weakSignals": [
+                "- Recommends event sourcing as an enterprise default."
+              ]
+            },
+            {
+              "id": "null-q4",
+              "kind": "technical_question",
+              "question": "How would you select a technology stack for an enterprise platform that will be used by many teams for years?",
+              "group": "principles",
+              "complexity": 4,
+              "sourceOrder": 4,
+              "modelAnswer": "I would evaluate stack choices across business fit, team capability, hiring market, ecosystem maturity, security posture, operability, and exit cost. The right choice is rarely the technically “best” stack in isolation; it is the one the organization can standardize, support, and evolve without creating hidden dependency on a few experts. I would also distinguish differentiating technology from commodity platform needs so we do not overspend complexity on non-core areas. The output should be a decision record with trade-offs, not a list of favorite tools.",
+              "followUps": [
+                "What would make you reject a technically impressive but immature tool?",
+                "How do you keep stack decisions from becoming purely political?"
+              ],
+              "strongSignals": [
+                "- Uses an explicit decision framework."
+              ],
+              "weakSignals": [
+                "- Chooses mainly on personal familiarity."
+              ]
+            },
+            {
+              "id": "null-q5",
+              "kind": "technical_question",
+              "question": "How would you design an event-driven architecture for an enterprise platform used by multiple domains?",
+              "group": "distributed",
+              "complexity": 4,
+              "sourceOrder": 5,
+              "modelAnswer": "I would begin with bounded contexts, event ownership, and contract governance before choosing a broker. Core concerns are canonical versus domain-specific events, schema evolution, replay strategy, ordering guarantees, idempotency, and operational visibility. I would keep synchronous APIs for transactional boundaries that genuinely need them and use events where loose coupling and asynchronous scale create clear value. At enterprise scale, the hard part is not publishing events; it is governing event meaning and lifecycle across teams.",
+              "followUps": [
+                "When should a business flow stay synchronous even in an event-driven platform?",
+                "How would you stop event contracts from turning into a shared-data dump?"
+              ],
+              "strongSignals": [
+                "- Treats event design as a governance problem as well as a technical one."
+              ],
+              "weakSignals": [
+                "- Equates event-driven architecture with “put Kafka everywhere.”"
+              ]
+            },
+            {
+              "id": "null-q6",
+              "kind": "technical_question",
+              "question": "Explain the saga pattern. Compare orchestration and choreography — when does each break down?",
+              "group": "patterns",
+              "complexity": 4,
+              "sourceOrder": 6,
+              "modelAnswer": "A saga coordinates a distributed workflow through local transactions and compensating actions instead of one global transaction. Choreography keeps services loosely coupled through events, but it becomes hard to reason about when too many participants implicitly react to one another. Orchestration makes the workflow explicit and easier to observe, but it can become a central bottleneck or logic dump if badly governed. The right choice depends on workflow criticality, required visibility, and how much distributed behavior the organization can manage safely.",
+              "followUps": [
+                "What must be true for compensation to be safe?",
+                "How would you expose workflow status to support teams?"
+              ],
+              "strongSignals": [
+                "- Understands decoupling versus visibility trade-offs."
+              ],
+              "weakSignals": [
+                "- Uses choreography only because it sounds more elegant."
+              ]
+            },
+            {
+              "id": "null-q7",
+              "kind": "technical_question",
+              "question": "How would you design observability for a distributed system with 20 microservices?",
+              "group": "distributed",
+              "complexity": 4,
+              "sourceOrder": 7,
+              "modelAnswer": "I would standardize logs, metrics, and traces from day one, including correlation IDs, service metadata, latency/error/saturation metrics, and trace propagation across service boundaries. Beyond tooling, I want ownership, alert routing, service dashboards, and runbooks tied to business-critical journeys. The aim is to make the system diagnosable by an on-call engineer under stress, not merely to collect telemetry. Cost control and signal quality should be part of the design from the start.",
+              "followUps": [
+                "How do you keep telemetry costs from exploding?",
+                "Which alerts would you tie directly to SLO risk?"
+              ],
+              "strongSignals": [
+                "- Distinguishes logs, metrics, and traces by purpose."
+              ],
+              "weakSignals": [
+                "- Answers only with vendor names."
+              ]
+            },
+            {
+              "id": "null-q8",
+              "kind": "technical_question",
+              "question": "How would you architect a platform for 99.99% availability, and what trade-offs would you make explicit?",
+              "group": "distributed",
+              "complexity": 5,
+              "sourceOrder": 8,
+              "modelAnswer": "I would start by clarifying which user journeys truly require four nines, because that level of availability is expensive and should be targeted deliberately. The design usually includes failure-domain isolation, redundancy across zones or regions where justified, graceful degradation, dependency budgets, and operational playbooks for partial failure. I would explicitly trade off consistency, feature breadth under incident conditions, and cost rather than pretending four nines is a purely technical target. The hardest part is aligning architecture, operations, and product expectations around what “available” actually means.",
+              "followUps": [
+                "Which dependencies usually make four nines unrealistic?",
+                "How would you explain graceful degradation to product leadership?"
+              ],
+              "strongSignals": [
+                "- Turns availability into a business-backed design discussion."
+              ],
+              "weakSignals": [
+                "- Gives only “add redundancy” as the answer."
+              ]
+            },
+            {
+              "id": "null-q9",
+              "kind": "technical_question",
+              "question": "What is data mesh, and when would you recommend or reject it for a large organization?",
+              "group": "patterns",
+              "complexity": 5,
+              "sourceOrder": 9,
+              "modelAnswer": "Data mesh is an organizational and architectural model where domains own data products with discoverability, quality standards, and platform support instead of centralizing all data work in one team. It can help when scale, domain knowledge, and analytical demand make a central bottleneck unworkable. I would reject it if the organization lacks strong domain ownership, metadata discipline, or a self-service platform, because then it becomes distributed chaos with nicer vocabulary. The decision is less about storage technology and more about operating model maturity.",
+              "followUps": [
+                "What capabilities must the platform team provide first?",
+                "How would you avoid duplicated metrics definitions across domains?"
+              ],
+              "strongSignals": [
+                "- Understands data mesh as a socio-technical model."
+              ],
+              "weakSignals": [
+                "- Frames data mesh as only “many data lakes.”"
+              ]
+            },
+            {
+              "id": "null-q10",
+              "kind": "technical_question",
+              "question": "How would you create a platform-level observability strategy for 50+ engineering teams?",
+              "group": "distributed",
+              "complexity": 5,
+              "sourceOrder": 10,
+              "modelAnswer": "I would define a common telemetry contract, golden signals, trace propagation rules, ownership metadata, and shared dashboards/runbook standards, then back them with reusable libraries and platform automation. At that scale, the strategy must balance local team freedom with enough standardization that cross-team incidents are diagnosable. I would also govern sampling, retention, alert hygiene, and cost allocation so observability remains sustainable. Success means the platform improves mean time to detect and recover across teams, not just that more dashboards exist.",
+              "followUps": [
+                "What should be mandatory versus optional in the standard?",
+                "How would you measure whether the strategy is working?"
+              ],
+              "strongSignals": [
+                "- Thinks in standards, enablement, and economics."
+              ],
+              "weakSignals": [
+                "- Focuses only on tool procurement."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "api-design",
+          "title": "API Design",
+          "obligation": "Mandatory",
+          "expected": "Expert",
+          "timeBudget": "10 min",
+          "sessionQuestionCount": 4,
+          "questions": [
+            {
+              "id": "api-design-q1",
+              "kind": "technical_question",
+              "question": "What is the role of an API gateway, and when does it become a bottleneck?",
+              "group": "patterns",
+              "complexity": 3,
+              "sourceOrder": 1,
+              "modelAnswer": "An API gateway should centralize edge concerns such as authentication, routing, rate limiting, TLS termination, and basic request shaping. It becomes a bottleneck when teams push business orchestration, heavy transformations, or service-specific logic into it, or when the gateway’s change process becomes organizationally slow. A gateway should standardize the edge, not become a second application layer. Good platform boundaries are more important than the gateway brand.",
+              "followUps": [
+                "How is a gateway different from a BFF?",
+                "What metrics tell you the gateway is becoming risky?"
+              ],
+              "strongSignals": [
+                "- Separates edge concerns from domain behavior."
+              ],
+              "weakSignals": [
+                "- Wants domain logic inside the gateway."
+              ]
+            },
+            {
+              "id": "api-design-q2",
+              "kind": "technical_question",
+              "question": "How do you evolve a public API consumed by many external clients without breaking them?",
+              "group": "design",
+              "complexity": 4,
+              "sourceOrder": 2,
+              "modelAnswer": "I would treat API evolution as a product lifecycle problem with compatibility rules, additive change bias, telemetry on real usage, deprecation windows, and migration support. Breaking changes need explicit versioning, communication, and measurable adoption tracking before old behavior is removed. CI should verify contracts and documentation should explain migration paths clearly. The challenge is coordinating change across clients you do not control, not only changing the server.",
+              "followUps": [
+                "What telemetry would you collect before removing a deprecated field?",
+                "What harmless-looking changes often break clients?"
+              ],
+              "strongSignals": [
+                "- Talks about migration, communication, and usage data."
+              ],
+              "weakSignals": [
+                "- Suggests forcing upgrades with no adoption plan."
+              ]
+            },
+            {
+              "id": "api-design-q3",
+              "kind": "technical_question",
+              "question": "How would you compare REST, gRPC, and GraphQL for an enterprise platform?",
+              "group": "design",
+              "complexity": 4,
+              "sourceOrder": 3,
+              "modelAnswer": "REST is usually the best default for broad interoperability, caching, and external integration. gRPC is strong for internal service-to-service contracts where schema discipline, streaming, and performance matter. GraphQL is useful when clients need flexible composition over connected data, but it adds query-governance, resolver, and cost-control complexity. I would choose per interaction style and ecosystem, not force one protocol across all use cases.",
+              "followUps": [
+                "Where does GraphQL governance get hard at enterprise scale?",
+                "When is gRPC a bad fit despite its performance benefits?"
+              ],
+              "strongSignals": [
+                "- Chooses based on use case rather than ideology."
+              ],
+              "weakSignals": [
+                "- Picks one style as universally superior."
+              ]
+            },
+            {
+              "id": "api-design-q4",
+              "kind": "technical_question",
+              "question": "A client needs both real-time updates and complex querying. Compare REST, GraphQL, gRPC, and WebSocket. How do you choose?",
+              "group": "patterns",
+              "complexity": 4,
+              "sourceOrder": 4,
+              "modelAnswer": "I would separate the needs instead of forcing one protocol to satisfy all of them. GraphQL can help with flexible query shape, WebSocket or streaming can provide real-time delivery, REST remains useful for conventional resource operations, and gRPC often fits internal high-throughput calls. The architect’s job is to define clean boundaries between these interaction styles and make the operational model explicit. Mixed-mode API design is normal if the trade-offs are governed well.",
+              "followUps": [
+                "When do WebSockets create more trouble than value?",
+                "How would you keep client complexity manageable in a mixed-mode design?"
+              ],
+              "strongSignals": [
+                "- Recognizes combination patterns as legitimate."
+              ],
+              "weakSignals": [
+                "- Forces one protocol to do everything."
+              ]
+            },
+            {
+              "id": "api-design-q5",
+              "kind": "technical_question",
+              "question": "Design an API for a financial transactions service. What domain constraints matter, and how do you handle idempotency?",
+              "group": "rest-basics",
+              "complexity": 4,
+              "sourceOrder": 5,
+              "modelAnswer": "Financial APIs should optimize for correctness, auditability, and duplicate prevention before convenience. I would use explicit transaction resources, immutable identifiers, clear status transitions, and durable idempotency handling on create/initiate operations so retries cannot create duplicate effects. I would also separate synchronous acceptance from asynchronous settlement when the business process demands it. The API contract should reflect domain truth, not pretend every financial operation is simple CRUD.",
+              "followUps": [
+                "What race conditions still exist with idempotency keys?",
+                "How would you expose reconciliation or correction workflows?"
+              ],
+              "strongSignals": [
+                "- Models lifecycle and audit needs explicitly."
+              ],
+              "weakSignals": [
+                "- Designs money movement like generic CRUD."
+              ]
+            },
+            {
+              "id": "api-design-q6",
+              "kind": "technical_question",
+              "question": "How would you design an organization-wide API governance framework?",
+              "group": "design",
+              "complexity": 4,
+              "sourceOrder": 6,
+              "modelAnswer": "I would define a small number of mandatory standards: naming, versioning, error shape, authentication, pagination, idempotency expectations where relevant, and compatibility rules. Then I would support them with design reviews for high-impact APIs, linting, contract validation, templates, and an exceptions process. Governance should make good APIs easier to build, not rely on a central committee to inspect everything manually. If teams cannot follow the framework under delivery pressure, the framework is badly designed.",
+              "followUps": [
+                "Which parts would you automate first?",
+                "How would you handle justified exceptions across domains?"
+              ],
+              "strongSignals": [
+                "- Balances standards, tooling, and exceptions."
+              ],
+              "weakSignals": [
+                "- Depends entirely on manual review boards."
+              ]
+            },
+            {
+              "id": "api-design-q7",
+              "kind": "technical_question",
+              "question": "How would you design mobile-facing APIs for constrained bandwidth and high-latency networks?",
+              "group": "patterns",
+              "complexity": 4,
+              "sourceOrder": 7,
+              "modelAnswer": "I would optimize for fewer round-trips, payload shaping, cacheability, graceful degradation, and predictable error handling under intermittent connectivity. That can mean coarse-grained endpoints, selective field sets, compression, background sync, and explicit offline-aware contract design. I would also design observability around client latency and retransmission behavior, not only server metrics. Mobile API quality is often decided by network reality more than by elegant resource modeling.",
+              "followUps": [
+                "When would you introduce a BFF for mobile clients?",
+                "How do you balance flexibility against cache efficiency?"
+              ],
+              "strongSignals": [
+                "- Understands mobile constraints beyond screen layout needs."
+              ],
+              "weakSignals": [
+                "- Treats mobile as just another web client."
+              ]
+            },
+            {
+              "id": "api-design-q8",
+              "kind": "technical_question",
+              "question": "How would you design a multi-tenant API platform that shares infrastructure while preserving tenant isolation?",
+              "group": "design",
+              "complexity": 5,
+              "sourceOrder": 8,
+              "modelAnswer": "I would define isolation at multiple layers: authentication context, authorization model, rate limits, noisy-neighbor controls, data partitioning, observability, and incident response. Some tenants may justify dedicated infrastructure or stricter policy domains, so the platform should support tiered isolation rather than one model forever. Shared infrastructure is acceptable only when blast radius, compliance, and support workflows are explicit and testable. At this level, multi-tenancy is as much a platform policy problem as an API design problem.",
+              "followUps": [
+                "What signals would justify moving a tenant to dedicated infrastructure?",
+                "How would you test tenant-isolation guarantees continuously?"
+              ],
+              "strongSignals": [
+                "- Thinks about isolation across auth, runtime, and operations."
+              ],
+              "weakSignals": [
+                "- Reduces isolation to a tenant_id column only."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "data-storages",
+          "title": "Data Storages",
+          "obligation": "Mandatory",
+          "expected": "Expert",
+          "timeBudget": "10 min",
+          "sessionQuestionCount": 4,
+          "questions": [
+            {
+              "id": "data-storages-q1",
+              "kind": "technical_question",
+              "question": "Design a multi-tenant SaaS data model. What tenant isolation strategies exist and what are their trade-offs?",
+              "group": "relational",
+              "complexity": 4,
+              "sourceOrder": 1,
+              "modelAnswer": "The main models are shared schema, separate schema, and separate database, each trading off cost, operational simplicity, and isolation strength. Shared schema is efficient but needs stronger governance against accidental cross-tenant exposure and noisy-neighbor effects. Separate schema improves logical isolation while preserving some operational centralization, and separate database gives the strongest isolation at the highest operational cost. I would choose based on compliance needs, tenant size variance, and expected migration paths over time.",
+              "followUps": [
+                "How would you migrate a premium tenant off shared infrastructure?",
+                "How do you enforce isolation in code and CI as well as in schema design?"
+              ],
+              "strongSignals": [
+                "- Knows multiple tenancy models and when each fits."
+              ],
+              "weakSignals": [
+                "- Knows only one tenancy pattern."
+              ]
+            },
+            {
+              "id": "data-storages-q2",
+              "kind": "technical_question",
+              "question": "How do you support both OLTP and analytical queries on the same business dataset?",
+              "group": "relational",
+              "complexity": 4,
+              "sourceOrder": 2,
+              "modelAnswer": "I would normally separate operational and analytical concerns rather than forcing one system to excel at both. That can mean replicas, CDC pipelines, warehouses, or lakehouse-style patterns depending on freshness and query needs. The architecture must make ownership, lineage, and reconciliation explicit so analytics does not become an unsafe shadow copy of the product data. The right answer depends on latency, scale, and how much analytical flexibility the business actually needs.",
+              "followUps": [
+                "When is a read replica enough versus a warehouse?",
+                "What lineage risks appear in CDC-heavy architectures?"
+              ],
+              "strongSignals": [
+                "- Separates transactional and analytical workloads intentionally."
+              ],
+              "weakSignals": [
+                "- Recommends heavy analytics directly on OLTP by default."
+              ]
+            },
+            {
+              "id": "data-storages-q3",
+              "kind": "technical_question",
+              "question": "How would you design data access for a read-heavy platform with 100M+ records and varied query patterns?",
+              "group": "nosql",
+              "complexity": 4,
+              "sourceOrder": 3,
+              "modelAnswer": "I would start with access patterns, not with a database category. A relational core may still be correct for transactional writes, but read-heavy scale often benefits from specialized projections, search indexes, denormalized document views, or key-value access paths for hot queries. I would optimize separately for authoritative writes and consumer-facing reads, then govern freshness and invalidation explicitly. The goal is stable user-facing performance without turning the storage layer into an unowned collection of caches and side stores.",
+              "followUps": [
+                "What would push you toward Elasticsearch versus a document store versus materialized views?",
+                "How do you stop read models from drifting away from the source of truth?"
+              ],
+              "strongSignals": [
+                "- Designs around workload shape and read paths."
+              ],
+              "weakSignals": [
+                "- Says only “use NoSQL for scale.”"
+              ]
+            },
+            {
+              "id": "data-storages-q4",
+              "kind": "technical_question",
+              "question": "How would you design a global caching strategy for a geo-distributed application?",
+              "group": "caching",
+              "complexity": 4,
+              "sourceOrder": 4,
+              "modelAnswer": "I would define what the cache is for first: latency reduction, origin protection, resilience, or cost. Then I would design by data category, TTL versus explicit invalidation, regional locality, cache-warming strategy, and failure behavior when a cache is cold or unavailable. For global systems, I also care about replication lag, tenant isolation, and whether edge caching or application caching is the better fit. A good global cache strategy improves user experience without hiding stale-data risks from the product.",
+              "followUps": [
+                "Which data should never be globally cached?",
+                "How would you observe that the cache is causing correctness problems?"
+              ],
+              "strongSignals": [
+                "- Treats caching as a product and architecture trade-off."
+              ],
+              "weakSignals": [
+                "- Recommends “just add Redis.”"
+              ]
+            },
+            {
+              "id": "data-storages-q5",
+              "kind": "technical_question",
+              "question": "How would you design a GDPR-compliant data architecture across 10+ microservices?",
+              "group": "transactions",
+              "complexity": 4,
+              "sourceOrder": 5,
+              "modelAnswer": "I would begin with data inventory and ownership: where personal data exists, why it exists, how long it is kept, and which services are the systems of record. Then I would design for data minimization, retention controls, subject-right workflows, deletion propagation, auditability, and contract boundaries so services do not replicate personal data casually. Event-driven systems need special attention for tombstoning, replay, and backups because deletion is never just a CRUD concern. GDPR compliance at this scale is a cross-service architecture and governance problem, not a legal note in a wiki.",
+              "followUps": [
+                "How do you handle deletion requests when data has been copied into analytics systems?",
+                "What backup and event-log constraints complicate “right to be forgotten”?"
+              ],
+              "strongSignals": [
+                "- Thinks about data lifecycle across services and stores."
+              ],
+              "weakSignals": [
+                "- Assumes encryption alone solves GDPR concerns."
+              ]
+            },
+            {
+              "id": "data-storages-q6",
+              "kind": "technical_question",
+              "question": "A team has a slow query problem on a 500M-row table. Walk me through your diagnostic process.",
+              "group": "relational",
+              "complexity": 4,
+              "sourceOrder": 6,
+              "modelAnswer": "I would start with the query’s business importance, frequency, latency target, and whether the issue is a regression or an inherent design limit. Then I would inspect execution plans, statistics quality, selectivity, join strategy, indexing, partition pruning, and whether the access pattern is fighting the current data model. At this scale, the best fix might be projection tables, archival, or workload separation rather than one more index. The architect’s job is to diagnose the system shape, not only tune SQL syntax.",
+              "followUps": [
+                "When does partitioning help, and what complexity does it introduce?",
+                "How do you know the issue is really a data-model problem?"
+              ],
+              "strongSignals": [
+                "- Uses evidence rather than jumping to an index."
+              ],
+              "weakSignals": [
+                "- Recommends indexing with no diagnosis."
+              ]
+            },
+            {
+              "id": "data-storages-q7",
+              "kind": "technical_question",
+              "question": "One PostgreSQL cluster is no longer enough. How would you approach database sharding?",
+              "group": "relational",
+              "complexity": 5,
+              "sourceOrder": 7,
+              "modelAnswer": "I would treat sharding as a last major scaling step after exhausting indexing, partitioning, read scaling, and workload separation. The key design choice is the shard key because it determines hot partitions, rebalance cost, cross-shard joins, and operational failure modes. I would also plan for routing, schema change rollout, observability, and how the application team will reason about cross-shard consistency. Sharding is not a performance trick; it is a new operational model.",
+              "followUps": [
+                "What makes a shard key good or dangerous?",
+                "How would you handle cross-shard reporting needs?"
+              ],
+              "strongSignals": [
+                "- Understands sharding as an architectural and operational change."
+              ],
+              "weakSignals": [
+                "- Presents sharding as a generic scaling switch."
+              ]
+            },
+            {
+              "id": "data-storages-q8",
+              "kind": "technical_question",
+              "question": "How would you design a distributed transaction strategy for an e-commerce order flow?",
+              "group": "transactions",
+              "complexity": 5,
+              "sourceOrder": 8,
+              "modelAnswer": "I would make the business workflow explicit: order creation, payment authorization, inventory reservation, fulfillment, and compensation boundaries. In most cases I would avoid 2PC across services and instead use sagas, idempotent commands, durable events, and explicit recovery handling because real-world dependencies fail independently. The design must expose intermediate states clearly to customers and support teams so distributed reality is not hidden behind a fake synchronous promise. The strongest answer balances correctness, user experience, and operational diagnosability.",
+              "followUps": [
+                "Which steps in the flow are hardest to compensate safely?",
+                "How would you surface order state when downstream systems are delayed?"
+              ],
+              "strongSignals": [
+                "- Understands local transactions plus coordination patterns."
+              ],
+              "weakSignals": [
+                "- Reaches for 2PC casually across services."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "infrastructure",
+          "title": "Infrastructure",
+          "obligation": "Mandatory",
+          "expected": "Expert",
+          "timeBudget": "10 min",
+          "sessionQuestionCount": 4,
+          "questions": [
+            {
+              "id": "infrastructure-q1",
+              "kind": "technical_question",
+              "question": "Propose infrastructure for a service handling 1M requests/day with 99.9% uptime. Walk through your choices.",
+              "group": "cloud",
+              "complexity": 4,
+              "sourceOrder": 1,
+              "modelAnswer": "I would right-size the platform first: stateless app instances behind a load balancer, managed data stores where appropriate, centralized observability, infrastructure as code, and multi-AZ resilience. Managed containers or a small Kubernetes footprint may fit depending on platform maturity, but I would not assume extreme complexity from moderate scale alone. Security, secrets handling, health checks, autoscaling, and deployment automation are table stakes. The design should fit both the workload and the team that must run it.",
+              "followUps": [
+                "What would push you from one region to multiple regions?",
+                "How would you justify a simpler platform than some engineers expect?"
+              ],
+              "strongSignals": [
+                "- Right-sizes instead of over-engineering."
+              ],
+              "weakSignals": [
+                "- Jumps to complex multi-region designs with no justification."
+              ]
+            },
+            {
+              "id": "infrastructure-q2",
+              "kind": "technical_question",
+              "question": "Compare IaaS, PaaS, managed services, and serverless for a batch-processing pipeline.",
+              "group": "cloud",
+              "complexity": 4,
+              "sourceOrder": 2,
+              "modelAnswer": "IaaS offers the most control and the most operational burden. PaaS and managed services usually provide the best leverage when the platform itself is not the differentiator, while serverless is strong for bursty or event-driven workloads if execution limits and observability trade-offs are acceptable. I would compare them on execution profile, compliance, cost model, portability needs, and the team’s ability to operate them well. The best abstraction is the one that reduces undifferentiated work without hiding a critical requirement.",
+              "followUps": [
+                "What batch workloads are poor fits for serverless?",
+                "How would you explain the cost trade-offs to finance?"
+              ],
+              "strongSignals": [
+                "- Compares responsibility, cost, and workload fit."
+              ],
+              "weakSignals": [
+                "- Explains only with vendor examples."
+              ]
+            },
+            {
+              "id": "infrastructure-q3",
+              "kind": "technical_question",
+              "question": "How would you evaluate AWS, GCP, and Azure for a new project?",
+              "group": "cloud",
+              "complexity": 4,
+              "sourceOrder": 3,
+              "modelAnswer": "I would compare them on team familiarity, IAM and networking model, required managed services, regional availability, compliance support, support agreements, and total operating model fit. Usually the biggest differentiator is not benchmark performance but how well the choice aligns with the organization’s surrounding platform and skills. I would avoid multi-cloud by default because abstraction tax is high and often unnecessary. The recommendation should document trade-offs explicitly so it can be revisited later.",
+              "followUps": [
+                "When is multi-cloud actually justified?",
+                "Which criteria do teams often ignore too early?"
+              ],
+              "strongSignals": [
+                "- Uses a structured selection framework."
+              ],
+              "weakSignals": [
+                "- Chooses based only on personal familiarity."
+              ]
+            },
+            {
+              "id": "infrastructure-q4",
+              "kind": "technical_question",
+              "question": "How would you design a Kubernetes platform for 100+ microservices teams?",
+              "group": "containers",
+              "complexity": 4,
+              "sourceOrder": 4,
+              "modelAnswer": "I would treat Kubernetes as an internal product, not as raw infrastructure every team must assemble alone. The platform should provide paved roads for deployment, networking, secrets, observability, autoscaling, policy, and runtime defaults, while keeping cluster complexity away from most application teams. Multi-cluster strategy, tenancy, RBAC, quotas, and upgrade policy must be designed up front because team count drives platform failure modes more than pod count does. Success is when teams can ship safely without each becoming Kubernetes experts.",
+              "followUps": [
+                "What should be self-service versus centrally managed?",
+                "How would you avoid the platform team becoming a ticket bottleneck?"
+              ],
+              "strongSignals": [
+                "- Thinks in internal platform-product terms."
+              ],
+              "weakSignals": [
+                "- Focuses only on cluster setup commands."
+              ]
+            },
+            {
+              "id": "infrastructure-q5",
+              "kind": "technical_question",
+              "question": "Explain SLI, SLO, and SLA at enterprise scale. How would you use them differently?",
+              "group": "observability",
+              "complexity": 4,
+              "sourceOrder": 5,
+              "modelAnswer": "SLIs are the measured indicators, such as latency or availability for a specific journey. SLOs are the internal targets we commit to operate against, while SLAs are external contractual promises with financial or legal implications. At enterprise scale, the challenge is choosing indicators that reflect user value and then aligning alerting, error budgets, and escalation to those objectives. I would avoid defining too many SLOs because unused objectives create noise rather than better reliability.",
+              "followUps": [
+                "What makes an SLI misleading?",
+                "How would you use error budgets with product teams?"
+              ],
+              "strongSignals": [
+                "- Defines the terms correctly and operationally."
+              ],
+              "weakSignals": [
+                "- Confuses internal targets with external commitments."
+              ]
+            },
+            {
+              "id": "infrastructure-q6",
+              "kind": "technical_question",
+              "question": "How would you design disaster recovery for a critical financial system? Define RPO and RTO.",
+              "group": "cloud",
+              "complexity": 4,
+              "sourceOrder": 6,
+              "modelAnswer": "RPO is the maximum tolerable data loss window and RTO is the maximum tolerable recovery time. I would start from those business objectives, then design replication, backup, failover, runbooks, and restore testing around them. For financial systems I also care about reconciliation, secrets availability, access control, and operational decision rights during an incident. Untested DR is not real DR.",
+              "followUps": [
+                "When is active-active worth the cost?",
+                "What is most often forgotten in tabletop recovery planning?"
+              ],
+              "strongSignals": [
+                "- Defines RPO and RTO accurately."
+              ],
+              "weakSignals": [
+                "- Equates DR with snapshots alone."
+              ]
+            },
+            {
+              "id": "infrastructure-q7",
+              "kind": "technical_question",
+              "question": "Design disaster recovery for a platform with RTO under 1 hour and RPO under 5 minutes. What architecture and operating model do you need?",
+              "group": "cloud",
+              "complexity": 5,
+              "sourceOrder": 7,
+              "modelAnswer": "Those targets usually require near-real-time replication, automated failover support, tested restore paths, dependency mapping, and rigorous operational drills. I would segment services by criticality because not every component deserves the same spend, but the end-to-end recovery plan must cover data stores, queues, secrets, DNS or traffic switching, and access for responders. I would also define fallback modes for degraded operation so the business can make informed trade-offs during recovery. Meeting those objectives is as much about practiced execution as it is about topology.",
+              "followUps": [
+                "Which platform dependencies most often break aggressive RTO/RPO targets?",
+                "How would you prove these targets are achievable before an incident?"
+              ],
+              "strongSignals": [
+                "- Translates targets into concrete architecture and drills."
+              ],
+              "weakSignals": [
+                "- Offers active-active everywhere without cost framing."
+              ]
+            },
+            {
+              "id": "infrastructure-q8",
+              "kind": "technical_question",
+              "question": "How would you build a FinOps strategy for a platform with 50+ services?",
+              "group": "cloud",
+              "complexity": 5,
+              "sourceOrder": 8,
+              "modelAnswer": "I would combine cost allocation, service ownership, usage visibility, and architectural review loops so teams can see what they spend and why. The strategy should define cost dimensions that matter to engineers, such as per-request, per-tenant, or per-job cost, then pair them with budgets, anomaly alerts, and decision support for rightsizing or redesign. Central finance reports alone are not enough; engineers need actionable cost feedback near their technical decisions. Good FinOps changes behavior without turning every design conversation into pure cost minimization.",
+              "followUps": [
+                "Which cost metrics are useful to engineering teams versus finance teams?",
+                "How do you stop teams from optimizing cost while harming reliability?"
+              ],
+              "strongSignals": [
+                "- Links cost visibility to technical ownership and decisions."
+              ],
+              "weakSignals": [
+                "- Treats FinOps as monthly finance reporting only."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cicd",
+          "title": "CI/CD",
+          "obligation": "Mandatory",
+          "expected": "Expert",
+          "timeBudget": "7 min",
+          "sessionQuestionCount": 3,
+          "questions": [
+            {
+              "id": "cicd-q1",
+              "kind": "technical_question",
+              "question": "Design a CI/CD strategy for a platform with 15 microservices. How do you handle interdependencies?",
+              "group": "pipelines",
+              "complexity": 4,
+              "sourceOrder": 1,
+              "modelAnswer": "I would keep pipelines independently executable where possible and encode shared standards in reusable templates or platform libraries. Interdependencies should be managed through versioned contracts, compatibility rules, and targeted integration checks rather than one giant serialized pipeline. For cross-service changes, ephemeral environments and staged rollout plans are often better than central coordination by brute force. The goal is service autonomy with platform-level confidence.",
+              "followUps": [
+                "When are ephemeral environments worth their cost?",
+                "What signals show service autonomy is fake?"
+              ],
+              "strongSignals": [
+                "- Prefers decoupled delivery with shared standards."
+              ],
+              "weakSignals": [
+                "- Wants a mega-pipeline for all services."
+              ]
+            },
+            {
+              "id": "cicd-q2",
+              "kind": "technical_question",
+              "question": "How do you enforce architectural standards in CI/CD pipelines?",
+              "group": "practices",
+              "complexity": 4,
+              "sourceOrder": 2,
+              "modelAnswer": "I would encode the most objective rules as automation: dependency policy, API linting, artifact provenance, IaC scanning, test requirements, and repository scaffolding. Human review should focus on trade-off judgment, not on things tools can check reliably. I also want exceptions to be explicit, time-bounded, and reviewable so governance stays practical. The pipeline should make the safe path easy rather than merely punish violations.",
+              "followUps": [
+                "Which architectural rules are good automation candidates?",
+                "How do you avoid governance becoming delivery friction?"
+              ],
+              "strongSignals": [
+                "- Combines automation with an exceptions model."
+              ],
+              "weakSignals": [
+                "- Relies only on manual review gates."
+              ]
+            },
+            {
+              "id": "cicd-q3",
+              "kind": "technical_question",
+              "question": "How would you design a supply chain security strategy for a Java platform?",
+              "group": "practices",
+              "complexity": 4,
+              "sourceOrder": 3,
+              "modelAnswer": "I would secure the full software path: dependency policy, SBOM generation, artifact signing or provenance, secret hygiene in pipelines, base-image control, vulnerability triage, and least-privilege identities for build and deploy systems. For Java specifically, I would govern transitive dependencies and internal artifact repositories carefully because the ecosystem depth is both useful and risky. The strategy should prioritize exploitability and blast radius, not flood teams with unactionable findings. Supply chain security works only when it is part of the delivery system, not a separate afterthought.",
+              "followUps": [
+                "Which findings should block immediately versus be triaged?",
+                "How would you govern open-source dependency intake across teams?"
+              ],
+              "strongSignals": [
+                "- Covers provenance, dependencies, and pipeline identity."
+              ],
+              "weakSignals": [
+                "- Reduces the topic to one vulnerability scanner."
+              ]
+            },
+            {
+              "id": "cicd-q4",
+              "kind": "technical_question",
+              "question": "How would you scale a CI/CD platform to support 200+ repositories?",
+              "group": "pipelines",
+              "complexity": 4,
+              "sourceOrder": 4,
+              "modelAnswer": "I would build a platform with reusable pipeline building blocks, clear golden paths, self-service onboarding, and strong observability for queue time, failure causes, flaky tests, and cost. At that scale, consistency and upgradeability matter more than handcrafted repository-specific pipelines. I would also segment workloads so heavy builds do not starve the whole platform and define ownership for shared runners, caches, and templates. A CI/CD platform serving 200+ repos is a product with reliability and adoption needs of its own.",
+              "followUps": [
+                "What should be centrally standardized versus repo-specific?",
+                "How would you roll out pipeline changes safely across hundreds of repos?"
+              ],
+              "strongSignals": [
+                "- Thinks in platform-product and adoption terms."
+              ],
+              "weakSignals": [
+                "- Focuses only on buying more runners."
+              ]
+            },
+            {
+              "id": "cicd-q5",
+              "kind": "technical_question",
+              "question": "Compare blue-green, canary, and rolling deployments for a high-stakes financial service. Which would you prefer and why?",
+              "group": "practices",
+              "complexity": 4,
+              "sourceOrder": 5,
+              "modelAnswer": "I usually prefer canary or blue-green for high-stakes systems because rollback quality and blast-radius control matter more than pure efficiency. Canary is powerful when observability and automated rollback are mature; blue-green is attractive when environment isolation and near-instant rollback justify the extra cost. Rolling can still fit lower-risk or fully backward-compatible changes, but it is often weaker where mixed-version behavior is dangerous. The preferred choice depends on statefulness, compatibility, and monitoring maturity.",
+              "followUps": [
+                "What must exist before automated canary is safe?",
+                "Which changes are poor candidates for rolling rollout?"
+              ],
+              "strongSignals": [
+                "- Connects deployment choice to rollback mechanics and observability."
+              ],
+              "weakSignals": [
+                "- Picks a strategy by buzzword familiarity."
+              ]
+            },
+            {
+              "id": "cicd-q6",
+              "kind": "technical_question",
+              "question": "How would you design progressive delivery at platform scale?",
+              "group": "practices",
+              "complexity": 5,
+              "sourceOrder": 6,
+              "modelAnswer": "I would treat progressive delivery as a control system combining feature flags, traffic shaping, release policies, experiment design, SLO-aware rollout gates, and automated rollback. Platform-scale use requires governance around flag lifecycle, auditing, ownership, and client/server compatibility so teams do not create hidden complexity faster than they reduce risk. I would also define when progressive delivery is mandatory versus optional based on blast radius. The goal is safer change, not infinite partial-release complexity.",
+              "followUps": [
+                "What kinds of flag debt become dangerous over time?",
+                "How would you align progressive delivery with compliance-heavy release processes?"
+              ],
+              "strongSignals": [
+                "- Designs beyond deployment mechanics into policy and operations."
+              ],
+              "weakSignals": [
+                "- Treats feature flags as the whole answer."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "testing",
+          "title": "Testing",
+          "obligation": "Mandatory",
+          "expected": "Expert",
+          "timeBudget": "7 min",
+          "sessionQuestionCount": 3,
+          "questions": [
+            {
+              "id": "testing-q1",
+              "kind": "technical_question",
+              "question": "Contract testing versus end-to-end testing in microservices — when does each break down?",
+              "group": "integration",
+              "complexity": 4,
+              "sourceOrder": 1,
+              "modelAnswer": "Contract testing breaks down when boundaries are unstable, ownership is unclear, or teams do not maintain contracts as part of normal delivery. End-to-end testing breaks down when system size makes environments flaky, slow, and hard to trust. Neither replaces the other: contract tests give fast boundary confidence, while a small number of end-to-end tests prove critical journeys. The architect’s goal is the right evidence at the right cost, not one universal test type.",
+              "followUps": [
+                "How would you persuade a skeptical team to adopt contract testing?",
+                "What does a healthy CI balance look like between these approaches?"
+              ],
+              "strongSignals": [
+                "- Understands failure modes of both approaches."
+              ],
+              "weakSignals": [
+                "- Treats one method as a total replacement for the other."
+              ]
+            },
+            {
+              "id": "testing-q2",
+              "kind": "technical_question",
+              "question": "Propose a testing strategy for a distributed system with 10 microservices. What do you test at each layer, and what do you intentionally not test?",
+              "group": "design",
+              "complexity": 4,
+              "sourceOrder": 2,
+              "modelAnswer": "I would start with strong local confidence: unit tests for domain logic, integration tests for persistence and messaging boundaries, contract tests across team-owned interfaces, and a small number of end-to-end tests for critical journeys. I would intentionally avoid trying to validate every behavior through full-system tests because that creates slow, brittle feedback. Observability and production diagnostics are part of confidence in distributed systems, not a separate concern. The strongest strategy is layered and deliberate about what is excluded.",
+              "followUps": [
+                "Which flows deserve end-to-end coverage?",
+                "How do you prevent overlapping layers from wasting CI time?"
+              ],
+              "strongSignals": [
+                "- Builds confidence through layers, not extremes."
+              ],
+              "weakSignals": [
+                "- Wants E2E tests for everything."
+              ]
+            },
+            {
+              "id": "testing-q3",
+              "kind": "technical_question",
+              "question": "How would you design a testing strategy for event-driven microservices?",
+              "group": "design",
+              "complexity": 4,
+              "sourceOrder": 3,
+              "modelAnswer": "I would test event-driven systems at several levels: producer contract correctness, consumer handling including idempotency and ordering assumptions, schema evolution, and end-to-end business workflows where event timing matters. I would also validate retries, dead-letter behavior, replay safety, and observability because the failure modes are often temporal and operational, not purely functional. Test data and fixtures should make event contracts easy to reason about across teams. The key is to test asynchronous behavior explicitly rather than pretending events are just delayed REST calls.",
+              "followUps": [
+                "How would you test poison-message handling?",
+                "What does good event contract versioning look like in CI?"
+              ],
+              "strongSignals": [
+                "- Knows event systems need idempotency and replay testing."
+              ],
+              "weakSignals": [
+                "- Focuses only on happy-path consumer logic."
+              ]
+            },
+            {
+              "id": "testing-q4",
+              "kind": "technical_question",
+              "question": "How would you define a platform testing standard across 50+ teams without making it rigid?",
+              "group": "design",
+              "complexity": 4,
+              "sourceOrder": 4,
+              "modelAnswer": "I would define minimum expectations by risk level rather than one identical checklist for every repo. That means common language for unit, integration, contract, non-functional, and smoke testing; reference implementations; CI templates; and a small set of metrics such as flakiness and escaped defects. Teams should be free to extend the standard, but not to ignore critical categories with no rationale. A good standard creates consistency in outcomes, not uniformity in every test file.",
+              "followUps": [
+                "What would you standardize centrally first?",
+                "How would you detect and correct drift across teams?"
+              ],
+              "strongSignals": [
+                "- Balances consistency with team autonomy."
+              ],
+              "weakSignals": [
+                "- Writes a heavy handbook with no enforcement path."
+              ]
+            },
+            {
+              "id": "testing-q5",
+              "kind": "technical_question",
+              "question": "How do you validate non-functional requirements like performance, scalability, and reliability?",
+              "group": "tools",
+              "complexity": 4,
+              "sourceOrder": 5,
+              "modelAnswer": "I would make NFR validation explicit with representative workloads, measurable thresholds, and scenarios that include failure, not just happy-path load. Performance work should reflect concurrency, dependency behavior, and realistic data shape, while reliability validation should include resilience tests, DR drills, and rollback readiness. I also want release decisions tied to these results for high-risk systems. Architectural claims about scale or reliability are only credible if there is evidence behind them.",
+              "followUps": [
+                "What kinds of load tests create false confidence?",
+                "How would you prioritize NFR validation when time is short?"
+              ],
+              "strongSignals": [
+                "- Uses evidence-driven validation."
+              ],
+              "weakSignals": [
+                "- Treats one pre-release stress test as enough."
+              ]
+            },
+            {
+              "id": "testing-q6",
+              "kind": "technical_question",
+              "question": "How would you use production observability as part of testing confidence and shift-right strategy?",
+              "group": "tools",
+              "complexity": 5,
+              "sourceOrder": 6,
+              "modelAnswer": "I would treat production as a source of controlled feedback, not a place to hope nothing breaks. That means defining release health signals, synthetic checks, canary analysis, feature-flag telemetry, error-budget tracking, and fast rollback paths so real usage informs confidence safely. Shift-right does not replace pre-production testing; it closes the loop where only production conditions can reveal certain risks. The strategy succeeds when telemetry changes release decisions and architecture priorities, not when teams simply collect more dashboards.",
+              "followUps": [
+                "What release signals would you trust enough to automate rollback?",
+                "How do you prevent shift-right from becoming an excuse for weak pre-production testing?"
+              ],
+              "strongSignals": [
+                "- Connects observability directly to release confidence."
+              ],
+              "weakSignals": [
+                "- Uses “monitor in prod” as a substitute for testing."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "software-dev-processes",
+          "title": "Software Dev Processes",
+          "obligation": "Mandatory",
+          "expected": "Expert",
+          "timeBudget": "7 min",
+          "sessionQuestionCount": 3,
+          "questions": [
+            {
+              "id": "software-dev-processes-q1",
+              "kind": "technical_question",
+              "question": "How do you set up and enforce architectural governance across multiple teams?",
+              "group": "quality",
+              "complexity": 4,
+              "sourceOrder": 1,
+              "modelAnswer": "Governance should combine principles, decision processes, reference implementations, and automation rather than rely on architecture meetings alone. I want lightweight review paths for high-impact changes, clear ownership boundaries, and policy checks where rules are objective. Good governance preserves team autonomy while making cross-cutting risks visible early. If teams experience governance only as delay, the design is wrong.",
+              "followUps": [
+                "Which decisions deserve centralized review versus local autonomy?",
+                "How do you keep governance lightweight enough that teams use it?"
+              ],
+              "strongSignals": [
+                "- Balances consistency with autonomy."
+              ],
+              "weakSignals": [
+                "- Centralizes everything or nothing."
+              ]
+            },
+            {
+              "id": "software-dev-processes-q2",
+              "kind": "technical_question",
+              "question": "How would you drive ADR adoption across an organization without turning it into bureaucracy?",
+              "group": "quality",
+              "complexity": 4,
+              "sourceOrder": 2,
+              "modelAnswer": "I would define when an ADR is required: decisions with cross-team impact, meaningful trade-offs, or long-lived architectural consequences. Then I would provide a short template, make ADRs easy to find, and connect them to review workflows so they are written when decisions happen rather than long afterward. The aim is durable decision memory, not document production. If teams start writing ADRs for trivial choices, the practice will collapse under its own weight.",
+              "followUps": [
+                "What decisions are too small for ADRs?",
+                "How would you keep ADRs current as systems evolve?"
+              ],
+              "strongSignals": [
+                "- Understands ADRs as decision memory."
+              ],
+              "weakSignals": [
+                "- Wants an ADR for every minor code choice."
+              ]
+            },
+            {
+              "id": "software-dev-processes-q3",
+              "kind": "technical_question",
+              "question": "How do you document architectural decisions so they remain useful two years later?",
+              "group": "quality",
+              "complexity": 4,
+              "sourceOrder": 3,
+              "modelAnswer": "I keep decision records short, contextual, and linked to the systems and repos they affect. Each record should explain the problem, options considered, decision made, consequences, and what superseded it later if plans changed. Long-term usefulness depends on discoverability and ownership more than on document length. The goal is to preserve reasoning future engineers can trust, not to predict every possible future.",
+              "followUps": [
+                "What would trigger revisiting an older decision?",
+                "How do you keep docs discoverable across many repos?"
+              ],
+              "strongSignals": [
+                "- Values context and traceability over document bulk."
+              ],
+              "weakSignals": [
+                "- Produces static docs with no owner or update path."
+              ]
+            },
+            {
+              "id": "software-dev-processes-q4",
+              "kind": "technical_question",
+              "question": "How would you design an engineering productivity platform for a large organization?",
+              "group": "devops",
+              "complexity": 4,
+              "sourceOrder": 4,
+              "modelAnswer": "I would treat it as an internal product focused on paved roads: repository templates, CI/CD building blocks, local development support, environment provisioning, observability defaults, and self-service documentation. The platform should remove repeated friction while still allowing justified exceptions for unusual workloads. I would measure adoption, developer wait time, pipeline health, and support burden so the platform evolves based on evidence. Productivity platforms fail when they centralize control without reducing toil.",
+              "followUps": [
+                "Which developer pain points would you solve first?",
+                "How would you know the platform is helping rather than adding process?"
+              ],
+              "strongSignals": [
+                "- Thinks in internal product and adoption terms."
+              ],
+              "weakSignals": [
+                "- Defines productivity as “buy more tools.”"
+              ]
+            },
+            {
+              "id": "software-dev-processes-q5",
+              "kind": "technical_question",
+              "question": "How would you plan a migration from monolith to microservices without stopping feature delivery?",
+              "group": "agile",
+              "complexity": 4,
+              "sourceOrder": 5,
+              "modelAnswer": "I would start from business drivers and system pain points, then identify bounded contexts, ownership seams, and high-friction areas. A gradual strategy such as Strangler Fig usually works best: extract where value is highest, align new feature work with target boundaries, and avoid rewriting stable areas without evidence. The plan must include platform readiness, data migration, observability, and team design as well as code movement. Success should be measured in delivery and operational outcomes, not in service count.",
+              "followUps": [
+                "What metrics show the migration is helping or hurting?",
+                "When would you slow down or stop the migration?"
+              ],
+              "strongSignals": [
+                "- Uses phased migration with clear sequencing and metrics."
+              ],
+              "weakSignals": [
+                "- Thinks only about splitting code into services."
+              ]
+            },
+            {
+              "id": "software-dev-processes-q6",
+              "kind": "technical_question",
+              "question": "How do you align engineering strategy with business strategy at the architecture level?",
+              "group": "agile",
+              "complexity": 5,
+              "sourceOrder": 6,
+              "modelAnswer": "I would translate business priorities into architectural capabilities and constraints: time-to-market, reliability, cost efficiency, regulatory posture, data leverage, or platform reuse. Then I would make trade-offs explicit so leadership can choose with engineering input rather than receive architecture as a black box. Roadmaps, platform investments, and technical debt work should tie back to measurable business outcomes, not only internal engineering preferences. Alignment is strongest when architecture decisions improve decision quality for the business, not just technical elegance.",
+              "followUps": [
+                "How would you explain architectural investment to non-technical executives?",
+                "What signals show engineering strategy has drifted away from business reality?"
+              ],
+              "strongSignals": [
+                "- Frames architecture in outcomes, constraints, and trade-offs."
+              ],
+              "weakSignals": [
+                "- Presents engineering priorities with no business framing."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "java-core",
+          "title": "Java Core",
+          "obligation": "Optional",
+          "expected": "Expert",
+          "timeBudget": "5 min if time allows",
+          "sessionQuestionCount": 1,
+          "questions": [
+            {
+              "id": "java-core-q1",
+              "kind": "technical_question",
+              "question": "When would you write a custom ClassLoader, and when would you avoid it?",
+              "group": "jvm",
+              "complexity": 4,
+              "sourceOrder": 1,
+              "modelAnswer": "I would consider a custom ClassLoader for real plugin isolation, runtime extensibility, or specialized tooling scenarios. In most business systems the debugging burden, class identity issues, and leak risk outweigh the benefit. If a clear extension API or modular design solves the same need, I would prefer that simpler path. ClassLoader work should be a last-mile tool, not normal application architecture.",
+              "followUps": [
+                "What class identity problem surprises teams most often?",
+                "How can ClassLoader leaks appear in long-running systems?"
+              ],
+              "strongSignals": [
+                "- Knows the real use cases are narrow."
+              ],
+              "weakSignals": [
+                "- Treats custom classloading as routine application design."
+              ]
+            },
+            {
+              "id": "java-core-q2",
+              "kind": "technical_question",
+              "question": "How would you explain JVM JIT behavior and approach enterprise-scale tuning?",
+              "group": "jvm",
+              "complexity": 5,
+              "sourceOrder": 2,
+              "modelAnswer": "The JIT compiles hot code paths based on runtime behavior, which is why warm-up, branch profiles, allocation patterns, and inlining all matter more than static source inspection suggests. For enterprise tuning, I would start from service goals and measurements such as latency distribution, allocation rate, GC behavior, safepoints, and startup profile rather than from a bag of JVM flags. I would fix application-level inefficiencies before tuning the runtime, because the JIT cannot rescue poor object churn or slow dependencies. Good JVM tuning is measurement-driven and workload-specific.",
+              "followUps": [
+                "Why are naive microbenchmarks often misleading on the JVM?",
+                "What production signals would make you investigate JIT or GC behavior first?"
+              ],
+              "strongSignals": [
+                "- Understands JIT as runtime optimization, not magic."
+              ],
+              "weakSignals": [
+                "- Recommends random flags with no measurements."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "frameworks-spring",
+          "title": "Frameworks & Spring",
+          "obligation": "Optional",
+          "expected": "Expert",
+          "timeBudget": "5 min if time allows",
+          "sessionQuestionCount": 1,
+          "questions": [
+            {
+              "id": "frameworks-spring-q1",
+              "kind": "technical_question",
+              "question": "Compare Spring Boot, Quarkus, and Micronaut for a cloud-native Java service. What drives your choice?",
+              "group": "spring-boot",
+              "complexity": 4,
+              "sourceOrder": 1,
+              "modelAnswer": "Spring Boot is often the strongest default because of ecosystem depth, team familiarity, and integration breadth. Quarkus and Micronaut can improve startup or footprint for specific workloads, but the real question is whether those gains justify migration cost, training, and ecosystem trade-offs for the organization. I would choose based on platform constraints, staffing reality, and long-term support model rather than benchmarks alone. At architect level, framework choice is an organizational decision as much as a technical one.",
+              "followUps": [
+                "When is startup time important enough to drive framework selection?",
+                "How would you evaluate switching cost in a Spring-heavy company?"
+              ],
+              "strongSignals": [
+                "- Evaluates frameworks in business and platform context."
+              ],
+              "weakSignals": [
+                "- Chooses only from trendiness or personal taste."
+              ]
+            },
+            {
+              "id": "frameworks-spring-q2",
+              "kind": "technical_question",
+              "question": "How would you standardize data-access patterns across many Spring services without hiding too much complexity?",
+              "group": "data",
+              "complexity": 4,
+              "sourceOrder": 2,
+              "modelAnswer": "I would define a small set of default patterns for transaction boundaries, repository usage, query ownership, migrations, and observability around SQL behavior. Shared starters or templates can help, but they should not obscure fetch behavior, transaction scope, or generated queries from engineers. I want teams to reuse proven defaults while still understanding the database behavior they are shipping. In Spring ecosystems, the danger is often convenience that hides performance and consistency trade-offs until production.",
+              "followUps": [
+                "Which data-access behaviors should never be hidden inside a shared library?",
+                "How would you keep teams from misusing JPA defaults at scale?"
+              ],
+              "strongSignals": [
+                "- Balances standardization with transparency."
+              ],
+              "weakSignals": [
+                "- Wants opaque abstractions over all persistence behavior."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "modern-vcs",
+          "title": "Modern VCS",
+          "obligation": "Optional",
+          "expected": "Expert",
+          "timeBudget": "5 min if time allows",
+          "sessionQuestionCount": 1,
+          "questions": [
+            {
+              "id": "modern-vcs-q1",
+              "kind": "technical_question",
+              "question": "How do you design a branching and release strategy across multiple teams sharing a platform?",
+              "group": "workflows",
+              "complexity": 4,
+              "sourceOrder": 1,
+              "modelAnswer": "I prefer strategies that minimize long-lived divergence and make integration frequent, usually trunk-based development with disciplined release controls where needed. Shared platforms may still justify release branches for stabilization, but CI quality, compatibility rules, and rollout discipline should do most of the safety work. The strategy should fit the organization’s release cadence and regulatory constraints without turning integration into a rare event. The real concern is safe change at scale, not a tidy commit graph.",
+              "followUps": [
+                "What must be true for trunk-based development to work across many teams?",
+                "When are release branches worth the overhead?"
+              ],
+              "strongSignals": [
+                "- Connects Git workflow to delivery system design."
+              ],
+              "weakSignals": [
+                "- Treats branching as purely personal preference."
+              ]
+            },
+            {
+              "id": "modern-vcs-q2",
+              "kind": "technical_question",
+              "question": "How would you design a Git workflow for 200+ repositories with quarterly releases?",
+              "group": "workflows",
+              "complexity": 5,
+              "sourceOrder": 2,
+              "modelAnswer": "I would keep the default development model simple and frequent, then add a release operating model above it: branch protections, compatibility policies, dependency freeze windows where needed, automated release trains, and clear ownership for cross-repo coordination. Quarterly releases at that scale need tooling for traceability, cherry-pick control, and backport policy so the process is survivable under pressure. I would also segment repos by criticality because not every repository should carry the same release burden. The workflow has to scale organizationally, not only mechanically.",
+              "followUps": [
+                "What tooling would you introduce to keep quarterly releases reliable?",
+                "How would you stop long-lived release branches from becoming integration graveyards?"
+              ],
+              "strongSignals": [
+                "- Designs for multi-repo coordination, not just branch naming."
+              ],
+              "weakSignals": [
+                "- Offers GitFlow by reflex with no scale discussion."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ai",
+          "title": "AI Governance & Strategy",
+          "obligation": "Optional",
+          "expected": "Expert",
+          "timeBudget": "If time allows",
+          "sessionQuestionCount": 3,
+          "questions": [
+            {
+              "id": "ai-q1",
+              "kind": "technical_question",
+              "question": "How would you design enterprise AI tooling governance for 500+ engineers?",
+              "group": "ai-governance",
+              "complexity": 4,
+              "sourceOrder": 1,
+              "modelAnswer": "I would define approved tool classes, data-handling rules, review expectations, and a lightweight approval path for new tools, then support them with training and auditing. Governance should separate low-risk experimentation from high-risk use such as sensitive code, customer data, or production-change automation. I would also make accountability explicit: engineers still own the output regardless of how it was drafted. The policy must be practical enough that teams can follow it during normal delivery pressure.",
+              "followUps": [
+                "Which use cases would you approve first versus restrict?",
+                "How would you keep governance from slowing adoption unnecessarily?"
+              ],
+              "strongSignals": [
+                "- Balances guardrails with practical adoption."
+              ],
+              "weakSignals": [
+                "- Either bans everything or allows everything vaguely."
+              ]
+            },
+            {
+              "id": "ai-q2",
+              "kind": "technical_question",
+              "question": "How would you create a responsible AI usage policy that balances innovation and risk?",
+              "group": "ai-governance",
+              "complexity": 4,
+              "sourceOrder": 2,
+              "modelAnswer": "I would define what data can and cannot be shared, what human verification is required, which workflows are high risk, and how exceptions are approved. The policy should preserve experimentation for low-risk work while being strict around regulated data, security-sensitive code, and automated decisions with customer impact. Good policy uses examples and default-safe workflows rather than only legal language. The goal is to make responsible use routine instead of creating fear or ambiguity.",
+              "followUps": [
+                "What parts of the policy should be mandatory versus advisory?",
+                "How would you update the policy as tools change quickly?"
+              ],
+              "strongSignals": [
+                "- Treats policy as operational guidance, not abstract principles."
+              ],
+              "weakSignals": [
+                "- Writes only vague “be careful with AI” guidance."
+              ]
+            },
+            {
+              "id": "ai-q3",
+              "kind": "technical_question",
+              "question": "How would you measure the ROI of AI tooling at the organization level?",
+              "group": "ai-governance",
+              "complexity": 4,
+              "sourceOrder": 3,
+              "modelAnswer": "I would use a mix of delivery, quality, and adoption metrics: cycle time, review turnaround, escaped defects, rework rate, documentation freshness, and selective developer sentiment. I would compare similar work with and without the tooling where possible because simple before-and-after numbers are easy to misread. I would also separate pilot value from long-term value, since early novelty can distort results. The goal is to learn where AI is useful, not to prove a purchase decision at any cost.",
+              "followUps": [
+                "Which metrics are easiest to game here?",
+                "How long would you run a meaningful pilot before scaling?"
+              ],
+              "strongSignals": [
+                "- Balances speed, quality, and adoption measures."
+              ],
+              "weakSignals": [
+                "- Measures only lines of code or story points."
+              ]
+            },
+            {
+              "id": "ai-q4",
+              "kind": "technical_question",
+              "question": "How would you design an AI ethics review process for a software engineering organization?",
+              "group": "ai-governance",
+              "complexity": 5,
+              "sourceOrder": 4,
+              "modelAnswer": "I would reserve formal ethics review for systems with meaningful user impact, sensitive data use, automated decision-making, or high reputational risk, not for every internal experiment. The process should include risk classification, stakeholder representation, documented mitigations, and a path for revisiting decisions as models or uses change. It must be integrated with architecture and security review so teams are not bounced between disconnected committees. An ethics process is useful only if it changes decisions and mitigations in time to matter.",
+              "followUps": [
+                "Which engineering use cases do not need a heavy ethics review?",
+                "How would you keep the process fast enough for product teams to use?"
+              ],
+              "strongSignals": [
+                "- Uses proportional review based on risk."
+              ],
+              "weakSignals": [
+                "- Treats ethics review as PR language only."
+              ]
+            },
+            {
+              "id": "ai-q5",
+              "kind": "technical_question",
+              "question": "How would you safely adopt agentic AI workflows inside software delivery?",
+              "group": "agentic-workflows",
+              "complexity": 4,
+              "sourceOrder": 5,
+              "modelAnswer": "I would start with bounded tasks such as codebase exploration, draft documentation, migration checklists, or test scaffolding rather than giving agents broad autonomous production authority. Each workflow needs clear entry conditions, approval points, auditability, and rollback expectations so the human operator remains accountable. I would pilot with a few teams and use narrow permissions before scaling. Safe adoption is workflow design, not tool enthusiasm.",
+              "followUps": [
+                "Which engineering tasks are poor candidates for agentic automation?",
+                "What evidence would you need before widening permissions?"
+              ],
+              "strongSignals": [
+                "- Starts small with explicit human checkpoints."
+              ],
+              "weakSignals": [
+                "- Wants agents inserted everywhere immediately."
+              ]
+            },
+            {
+              "id": "ai-q6",
+              "kind": "technical_question",
+              "question": "What changes do you expect AI to drive in software architecture over the next 3–5 years, and how should an organization prepare?",
+              "group": "agentic-workflows",
+              "complexity": 5,
+              "sourceOrder": 6,
+              "modelAnswer": "I expect more architectures to include AI-assisted development workflows, retrieval and policy layers around model use, stronger provenance requirements, and renewed emphasis on observability for non-deterministic components. Organizations should prepare by improving data governance, platform standards, experimentation discipline, and human review practices rather than by betting on one model vendor. The winning posture is adaptable capability, not speculative overcommitment. Architecture teams should prepare the organization to absorb change safely, not merely predict the future loudly.",
+              "followUps": [
+                "Which organizational capabilities matter more than picking the “right” LLM vendor?",
+                "What current engineering habits will become liabilities if AI use scales?"
+              ],
+              "strongSignals": [
+                "- Gives concrete shifts and preparation steps."
+              ],
+              "weakSignals": [
+                "- Offers only vague futurism."
+              ]
+            },
+            {
+              "id": "ai-q7",
+              "kind": "technical_question",
+              "question": "What architectural risks appear when integrating LLMs into production systems?",
+              "group": "ai-risk",
+              "complexity": 4,
+              "sourceOrder": 7,
+              "modelAnswer": "The big risks are non-determinism, prompt or retrieval quality issues, latency and cost volatility, data leakage, abuse handling, evaluation difficulty, and weak fallback behavior when the model is wrong or unavailable. I would design around containment: clear use-case boundaries, deterministic guardrails where possible, observability of prompts and outcomes, and graceful degradation paths. LLMs should be inserted where partial uncertainty is acceptable and measurable, not where the system silently assumes perfect correctness. The architecture must make model risk visible to operators and product owners.",
+              "followUps": [
+                "Which use cases are poor fits because the failure mode is too costly?",
+                "How would you design fallback behavior when the model is unavailable?"
+              ],
+              "strongSignals": [
+                "- Treats LLMs as probabilistic components with explicit failure modes."
+              ],
+              "weakSignals": [
+                "- Focuses only on prompt engineering tricks."
+              ]
+            },
+            {
+              "id": "ai-q8",
+              "kind": "technical_question",
+              "question": "How would you design an internal AI coding assistant with codebase access while respecting security and privacy constraints?",
+              "group": "ai-risk",
+              "complexity": 5,
+              "sourceOrder": 8,
+              "modelAnswer": "I would apply least privilege to code access, separate public and sensitive repositories, define prompt and retrieval logging rules, and restrict what content can leave the trusted environment. The assistant should have clear policy boundaries around secrets, regulated code, and deployment automation, plus human review requirements for any generated changes. I would also design provenance, auditability, and opt-out controls so security teams can trace what data was exposed and why. Internal assistants are powerful only if the organization can trust their containment model.",
+              "followUps": [
+                "What repositories or code zones would you restrict first?",
+                "How would you balance retrieval quality against overexposing internal context?"
+              ],
+              "strongSignals": [
+                "- Designs around least privilege, auditing, and trust boundaries."
+              ],
+              "weakSignals": [
+                "- Treats internal deployment as automatically safe."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase-3",
+      "title": "Practical Tasks (25 min)",
+      "type": "practical",
+      "items": [
+        {
+          "id": "practical-1",
+          "kind": "practical_task",
+          "title": "System Design — Notification Platform at Scale",
+          "prompt": "> Design a notification platform for a fintech company. Requirements: email, SMS, push, and in-app notifications; 10M notifications/day with peaks of 50K/minute; at-least-once delivery; per-user preferences and opt-outs; 1 year of notification history.",
+          "timeBudget": "15 min",
+          "primaryArea": "architecture-design",
+          "evaluationCriteria": [
+            "✅ Designs for asynchronous scale and failure isolation",
+            "✅ Mentions idempotency, retries, DLQ, and provider decoupling",
+            "✅ Includes user preferences/opt-outs as first-class concern",
+            "✅ Thinks about storage lifecycle for one-year retention",
+            "⚠️ Puts everything behind synchronous request-response processing",
+            "⚠️ No strategy for duplicate handling or channel-specific failure",
+            "⚠️ Ignores retention cost or operational visibility"
+          ]
+        },
+        {
+          "id": "practical-2",
+          "kind": "practical_task",
+          "title": "Architecture Evaluation — Legacy Modernization",
+          "prompt": "> A company has a 10-year-old Java EE monolith (500K LOC) serving 2M users/day. They are considering: (A) Strangler Fig migration to microservices, (B) modular monolith rewrite, (C) lift-and-shift to cloud with containers. What questions do you ask, and what factors drive your recommendation?",
+          "timeBudget": "10 min",
+          "primaryArea": "architecture-design",
+          "evaluationCriteria": [
+            "✅ Asks clarifying questions before prescribing architecture",
+            "✅ Weighs business drivers, team capability, and migration risk",
+            "✅ Avoids silver-bullet thinking",
+            "✅ Explains recommendation in phased terms",
+            "⚠️ Jumps straight to microservices with no context gathering",
+            "⚠️ Ignores organizational and delivery constraints",
+            "⚠️ No migration path or success metrics"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase-4",
+      "title": "Behavioral Questions (8 min)",
+      "type": "behavioral",
+      "items": [
+        {
+          "id": "behavioral-1",
+          "kind": "behavioral_question",
+          "question": "Tell me about a time you drove an architectural change against resistance. How did you get alignment?",
+          "goodPatterns": [
+            "Specific context, listens to concerns, uses data/prototypes/trade-offs, creates path to adoption, distinguishes influence from authority"
+          ],
+          "weakPatterns": [
+            "Relies on title power, frames others as blockers, no evidence-gathering or compromise"
+          ]
+        },
+        {
+          "id": "behavioral-2",
+          "kind": "behavioral_question",
+          "question": "Describe an architectural decision you made that turned out to be wrong. What happened next?",
+          "goodPatterns": [
+            "Owns the miss, explains how signals emerged, corrects course pragmatically, captures learning in team/process changes"
+          ],
+          "weakPatterns": [
+            "Cannot think of one, blames others or the business, no learning loop"
+          ]
+        },
+        {
+          "id": "behavioral-3",
+          "kind": "behavioral_question",
+          "question": "How do you communicate technical risk to executives or product leadership?",
+          "goodPatterns": [
+            "Frames risk in impact, probability, options, and consequence",
+            "avoids jargon overload",
+            "gives decision-ready choices"
+          ],
+          "weakPatterns": [
+            "Either overwhelms with detail or reduces everything to vague fear with no recommendations"
+          ]
+        },
+        {
+          "id": "behavioral-4",
+          "kind": "behavioral_question",
+          "question": "Tell me about a build-vs-buy decision you were involved in.",
+          "goodPatterns": [
+            "Compares capability, time-to-value, cost, lock-in, maintenance burden, and differentiation",
+            "revisits decision over time"
+          ],
+          "weakPatterns": [
+            "Defaults to building for control or buying for speed without structured reasoning"
+          ]
+        },
+        {
+          "id": "behavioral-5",
+          "kind": "behavioral_question",
+          "question": "How do you align multiple teams around an architectural standard without slowing them down?",
+          "goodPatterns": [
+            "Uses enablement, reference implementations, light governance, automation, and feedback loops",
+            "respects local autonomy where appropriate"
+          ],
+          "weakPatterns": [
+            "Heavy central control, vague standards with no enforcement, or total laissez-faire with no consistency"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase-5",
+      "title": "Wrap-Up (5 min)",
+      "type": "wrap_up",
+      "items": [
+        {
+          "id": "wrap-up-1",
+          "kind": "wrap_up_note",
+          "content": "Give the candidate time to ask questions. Strong Architect candidates typically ask about decision rights, platform maturity, organizational design, and the company’s strategic technical constraints.\r\n\r\n**Examples of strong Architect candidate questions:**\r\n1. \"Where do the biggest architecture-related delivery bottlenecks exist today?\"\r\n2. \"How are architectural decisions recorded, reviewed, and revisited across teams?\"\r\n3. \"What platform capabilities are centralized versus team-owned today?\"\r\n4. \"How does engineering leadership balance standardization with team autonomy?\"\r\n5. \"What business or compliance constraints most shape the target architecture here?\"\r\n\r\n**Closing note for interviewer:**\r\n> \"Thanks — that covers the main areas I wanted to explore. We’ll consolidate feedback from the full process and follow up with next steps. Before we finish, is there anything else you’d like to ask?\"\r\n\r\n---"
+        }
+      ]
+    }
+  ],
+  "assessmentTemplate": {
+    "hireDecisionOptions": [
+      "Hire",
+      "No Hire",
+      "On Hold"
+    ],
+    "levelSpecificScoreFields": [
+      "tradeoffReasoning",
+      "systemsThinkingAtScale",
+      "stakeholderCommunication"
+    ],
+    "levelSpecificNoteFields": [
+      "architecturalThinkingNotes"
+    ],
+    "recommendationOptions": [
+      "Hire as Architect",
+      "Hire as Lead",
+      "No Hire"
+    ],
+    "thresholdReference": {
+      "minimumAverage": null,
+      "minimumAreaScore": 5,
+      "notes": "- Mandatory areas average ≥ 5.5 - No mandatory area below 5 - Trade-off Reasoning ≥ 4/5"
+    },
+    "level": "Architect"
+  }
+}

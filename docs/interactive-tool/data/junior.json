@@ -1,0 +1,1476 @@
+{
+  "title": "Java Technical Interview Guide — Junior Level (TE04)",
+  "level": "Junior",
+  "filename": "01-junior-guide.md",
+  "duration": "60 minutes",
+  "phases": [
+    {
+      "id": "phase-1",
+      "title": "OPENING & ICE-BREAKERS (5 min)",
+      "type": "ice_breakers",
+      "items": [
+        {
+          "id": "icebreaker-1",
+          "kind": "ice_breaker",
+          "question": "Tell me a bit about your background and what you've been working on recently.",
+          "purpose": "Understand the candidate's trajectory and get them talking comfortably before technical questions.",
+          "interviewerTip": "Listen for the type of projects (web, backend, personal), team size, and whether they speak about work with enthusiasm or detachment."
+        },
+        {
+          "id": "icebreaker-2",
+          "kind": "ice_breaker",
+          "question": "How did you start working with Java? Was it a deliberate choice or did it come with the job/course?",
+          "purpose": "Gauge motivation and self-directedness around the language.",
+          "interviewerTip": "Candidates who deliberately chose Java often show more depth. Those who \"just used it at university\" may need extra probing in technical phases."
+        },
+        {
+          "id": "icebreaker-3",
+          "kind": "ice_breaker",
+          "question": "What is one thing you built recently that you are proud of — even if it's small?",
+          "purpose": "Reveal what the candidate values in their own work and whether they can articulate technical decisions.",
+          "interviewerTip": "Any honest answer is positive. Look for pride in solving a problem, not just delivering features."
+        },
+        {
+          "id": "icebreaker-4",
+          "kind": "ice_breaker",
+          "question": "What do you typically do when you get stuck on a problem?",
+          "purpose": "Understand problem-solving habits and self-sufficiency without hand-holding.",
+          "interviewerTip": "Good pattern: tries independently → reads documentation → searches → asks a peer. Weak pattern: immediately asks someone else or gives up."
+        },
+        {
+          "id": "icebreaker-5",
+          "kind": "ice_breaker",
+          "question": "Is there anything about today's interview format you'd like me to clarify before we start?",
+          "purpose": "Give the candidate agency and reduce test anxiety.",
+          "interviewerTip": "Always answer this briefly and honestly. It signals a respectful interview culture."
+        }
+      ]
+    },
+    {
+      "id": "phase-2",
+      "title": "TECHNICAL DEEP DIVE (35 min)",
+      "type": "technical",
+      "blocks": [
+        {
+          "id": "java-core",
+          "title": "Java Core",
+          "obligation": "Mandatory",
+          "expected": "Average",
+          "timeBudget": "10 min",
+          "sessionQuestionCount": 6,
+          "questions": [
+            {
+              "id": "java-core-q1",
+              "kind": "technical_question",
+              "question": "What are the 8 primitive types in Java and what is their purpose?",
+              "group": "primitives",
+              "complexity": 1,
+              "sourceOrder": 1,
+              "modelAnswer": "Java has 8 primitives: byte (8-bit int), short (16-bit int), int (32-bit int), long (64-bit int), float (32-bit float), double (64-bit float), char (16-bit Unicode), boolean (true/false). They are stored on the stack and are not objects, making them faster than their wrapper counterparts (Integer, Long, etc.).",
+              "followUps": [
+                "What is autoboxing and why should you be careful with it?",
+                "When would you use long instead of int?"
+              ],
+              "strongSignals": [
+                "- Knows all 8",
+                "mentions stack vs heap difference",
+                "aware of autoboxing overhead"
+              ],
+              "weakSignals": [
+                "- Confuses primitives with wrapper classes",
+                "cannot name more than 3"
+              ]
+            },
+            {
+              "id": "java-core-q2",
+              "kind": "technical_question",
+              "question": "What is autoboxing? What are the potential pitfalls of using wrapper types like `Integer` instead of `int`?",
+              "group": "primitives",
+              "complexity": 2,
+              "sourceOrder": 2,
+              "modelAnswer": "Autoboxing is the automatic conversion Java performs between a primitive type (e.g., `int`) and its corresponding wrapper class (`Integer`). It makes collections and generics usable with primitives without manual conversion. However, there are pitfalls: unboxing a `null` `Integer` throws a `NullPointerException`; comparing two `Integer` objects with `==` instead of `.equals()` gives wrong results for values outside the cached range (-128 to 127); and repeated autoboxing in loops creates many short-lived objects, which increases garbage collection pressure. Performance-critical code should prefer primitives.",
+              "followUps": [
+                "What does `Integer.valueOf(127) == Integer.valueOf(127)` return, and why?",
+                "How does autoboxing interact with method overloading?"
+              ],
+              "strongSignals": [
+                "- Knows the Integer cache range (-128 to 127)"
+              ],
+              "weakSignals": [
+                "- Thinks `Integer` and `int` are always interchangeable"
+              ]
+            },
+            {
+              "id": "java-core-q3",
+              "kind": "technical_question",
+              "question": "What is the String pool? How does String interning work?",
+              "group": "primitives",
+              "complexity": 2,
+              "sourceOrder": 3,
+              "modelAnswer": "Java maintains a string pool (part of the heap) where string literals are stored. When you write `String s = \"hello\"`, Java checks if \"hello\" already exists in the pool. If it does, the reference is reused — no new object is created. `String.intern()` can force a string created via `new` into the pool. This saves memory for frequently repeated strings.",
+              "followUps": [
+                "What is the difference between `==` and `.equals()` for Strings?",
+                "Why is `new String(\"hello\")` usually bad practice?"
+              ],
+              "strongSignals": [
+                "- Explains pool reuse",
+                "distinguishes `==` (reference) vs equals (content)",
+                "knows intern()"
+              ],
+              "weakSignals": [
+                "- Says all strings are immutable but cannot explain why or the pool"
+              ]
+            },
+            {
+              "id": "java-core-q4",
+              "kind": "technical_question",
+              "question": "What is an interface in Java, and how does it differ from an abstract class? When would you choose one over the other?",
+              "group": "oop",
+              "complexity": 2,
+              "sourceOrder": 4,
+              "modelAnswer": "An interface defines a contract — a set of method signatures (and since Java 8, default and static methods) that implementing classes must fulfill. An abstract class is a partial implementation that can contain both abstract and concrete methods, instance fields, and constructors. A class can implement multiple interfaces but extend only one abstract class. Use an interface when you want to define a capability or role that can be applied to otherwise unrelated classes (e.g., `Comparable`, `Serializable`). Use an abstract class when you have shared state or partial implementation that all subclasses must inherit. Java 8 blurred the line with default methods, but interfaces still cannot hold mutable instance state.",
+              "followUps": [
+                "What are `default` methods in interfaces (introduced in Java 8)? Why were they added?",
+                "Can an interface extend another interface in Java?"
+              ],
+              "strongSignals": [
+                "- Mentions multiple interface implementation vs single class inheritance"
+              ],
+              "weakSignals": [
+                "- Says \"interfaces are just like abstract classes but without code\" — oversimplified"
+              ]
+            },
+            {
+              "id": "java-core-q5",
+              "kind": "technical_question",
+              "question": "Explain the difference between method overloading and method overriding.",
+              "group": "oop",
+              "complexity": 2,
+              "sourceOrder": 5,
+              "modelAnswer": "Overloading is compile-time polymorphism — multiple methods with the same name but different parameter lists in the same class. Overriding is runtime polymorphism — a subclass provides a specific implementation for a method declared in its parent class. Overriding requires the same method signature and return type (or covariant). @Override annotation is used to enforce correct override.",
+              "followUps": [
+                "Can you override a static method?",
+                "Give an example where overloading causes ambiguity."
+              ],
+              "strongSignals": [
+                "- Distinguishes compile-time vs runtime",
+                "uses @Override correctly",
+                "knows static methods cannot be overridden (only hidden)"
+              ],
+              "weakSignals": [
+                "- Confuses the two",
+                "thinks overloading requires inheritance"
+              ]
+            },
+            {
+              "id": "java-core-q6",
+              "kind": "technical_question",
+              "question": "What is the difference between final, finally, and finalize?",
+              "group": "oop",
+              "complexity": 2,
+              "sourceOrder": 6,
+              "modelAnswer": "`final` is a keyword — applied to variables (constant), methods (cannot override), or classes (cannot extend). `finally` is a block in try-catch that always executes regardless of exceptions. `finalize()` is a deprecated method from Object called by GC before collecting an object (unreliable, avoid).",
+              "followUps": [
+                "When would you mark a class as final?",
+                "Why is finalize() deprecated in modern Java?"
+              ],
+              "strongSignals": [
+                "- Clear distinction of all three",
+                "knows finalize is unreliable/deprecated",
+                "uses final for immutability"
+              ],
+              "weakSignals": [
+                "- Confuses finally with finalize",
+                "does not know final on variables means constant"
+              ]
+            },
+            {
+              "id": "java-core-q7",
+              "kind": "technical_question",
+              "question": "How do you create an immutable class in Java? Why is immutability useful?",
+              "group": "oop",
+              "complexity": 2,
+              "sourceOrder": 7,
+              "modelAnswer": "To create an immutable class: declare the class `final` (prevents subclassing), make all fields `private final`, provide no setters, initialize all fields through the constructor, and — critically — if a field is a mutable object (like a list), return a defensive copy in the getter and store a copy in the constructor. Immutability is valuable because immutable objects are inherently thread-safe (no synchronization needed), easier to reason about, safe to use as `HashMap` keys, and eliminate entire classes of bugs related to unintended state mutation. `String` in Java is the most well-known immutable class.",
+              "followUps": [
+                "Why must you make defensive copies of mutable fields in an immutable class?",
+                "What is `Collections.unmodifiableList()` and does it make a list truly immutable?"
+              ],
+              "strongSignals": [
+                "- Mentions all five steps correctly (final class, private final fields, no setters, defensive copies, constructor init)"
+              ],
+              "weakSignals": [
+                "- Thinks \"just add `final` to fields\" is sufficient"
+              ]
+            },
+            {
+              "id": "java-core-q8",
+              "kind": "technical_question",
+              "question": "What is the difference between `ArrayList` and `LinkedList`? When would you prefer one over the other?",
+              "group": "collections",
+              "complexity": 2,
+              "sourceOrder": 8,
+              "modelAnswer": "`ArrayList` is backed by a dynamic array, providing O(1) random access by index and O(n) insertions/deletions in the middle because elements must be shifted. `LinkedList` is a doubly-linked list with O(1) insertions/deletions at head or tail but O(n) index-based access. For most read-heavy or iteration-heavy workloads, `ArrayList` is faster due to cache locality. `LinkedList` shines when there are frequent insertions or deletions at both ends (e.g., implementing a deque). In practice, `ArrayList` is the default choice for almost all general-purpose lists.",
+              "followUps": [
+                "What is the initial capacity of an `ArrayList`, and what happens when it is exceeded?",
+                "How would you make a collection thread-safe in Java?"
+              ],
+              "strongSignals": [
+                "- Mentions Big-O complexity correctly"
+              ],
+              "weakSignals": [
+                "- Says \"LinkedList is always better for insertions\" without qualification"
+              ]
+            },
+            {
+              "id": "java-core-q9",
+              "kind": "technical_question",
+              "question": "What is the difference between Comparable and Comparator?",
+              "group": "collections",
+              "complexity": 2,
+              "sourceOrder": 9,
+              "modelAnswer": "`Comparable` is implemented by the class itself (natural ordering via compareTo). `Comparator` is a separate class/lambda for external/custom ordering. Use Comparable when there is one logical \"natural\" order (e.g. numbers). Use Comparator when you need multiple orderings or cannot modify the class.",
+              "followUps": [
+                "How would you sort a list of employees by salary using a Comparator?",
+                "What happens if compareTo returns 0?"
+              ],
+              "strongSignals": [
+                "- Provides lambda example",
+                "knows Collections.sort() accepts Comparator",
+                "aware of contract"
+              ],
+              "weakSignals": [
+                "- Only knows Collections.sort",
+                "cannot write a lambda Comparator"
+              ]
+            },
+            {
+              "id": "java-core-q10",
+              "kind": "technical_question",
+              "question": "What is the difference between checked and unchecked exceptions?",
+              "group": "exceptions",
+              "complexity": 2,
+              "sourceOrder": 10,
+              "modelAnswer": "Checked exceptions extend Exception (not RuntimeException) and must be declared in the method signature with `throws` or caught. Unchecked extend RuntimeException — no forced handling. Examples: IOException (checked), NullPointerException (unchecked). Use checked for recoverable conditions, unchecked for programming errors.",
+              "followUps": [
+                "Should you catch Exception or specific exceptions?",
+                "What is try-with-resources and when should you use it?"
+              ],
+              "strongSignals": [
+                "- Knows hierarchy",
+                "uses try-with-resources for AutoCloseable",
+                "catches specific types"
+              ],
+              "weakSignals": [
+                "- Catches Exception everywhere",
+                "does not know try-with-resources"
+              ]
+            },
+            {
+              "id": "java-core-q11",
+              "kind": "technical_question",
+              "question": "Explain checked vs unchecked exceptions in Java. When should you use each?",
+              "group": "exceptions",
+              "complexity": 2,
+              "sourceOrder": 11,
+              "modelAnswer": "Checked exceptions extend `Exception` (but not `RuntimeException`) and must be either caught or declared in the method signature with `throws`. They represent recoverable conditions the caller should handle, such as `IOException` or `SQLException`. Unchecked exceptions extend `RuntimeException` and signal programming errors — things like `NullPointerException`, `IllegalArgumentException`, or `ArrayIndexOutOfBoundsException`. The rule of thumb is: use checked exceptions when the caller can reasonably recover from the failure; use unchecked exceptions for coding mistakes or unrecoverable states. Over-using checked exceptions pollutes method signatures and can force callers to swallow exceptions they cannot actually handle.",
+              "followUps": [
+                "What is the difference between `throw` and `throws` in Java?",
+                "What is the `finally` block used for, and does it always execute?"
+              ],
+              "strongSignals": [
+                "- Correctly identifies the class hierarchy (`Exception` → `RuntimeException`)"
+              ],
+              "weakSignals": [
+                "- Cannot name a single checked exception"
+              ]
+            },
+            {
+              "id": "java-core-q12",
+              "kind": "technical_question",
+              "question": "Explain the difference between `<? extends T>` and `<? super T>` in Java generics. When would you use each?",
+              "group": "generics",
+              "complexity": 3,
+              "sourceOrder": 12,
+              "modelAnswer": "`<? extends T>` (upper-bounded wildcard) means \"some unknown type that is T or a subtype of T.\" It is used when you want to *read* from a generic structure — you can safely read items as `T`. `<? super T>` (lower-bounded wildcard) means \"some unknown type that is T or a supertype of T.\" It is used when you want to *write* into a generic structure — you can safely add items of type `T`. The mnemonic is **PECS: Producer Extends, Consumer Super**. For example, `List<? extends Number>` lets you read numbers from any numeric list; `List<? super Integer>` lets you add integers to a list of integers or any supertype.",
+              "followUps": [
+                "Why can you not add elements to a `List<? extends Number>`?",
+                "What is type erasure in Java generics?"
+              ],
+              "strongSignals": [
+                "- Correctly states PECS or the equivalent concept"
+              ],
+              "weakSignals": [
+                "- Confuses `extends` and `super` wildcard semantics"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "frameworks-spring",
+          "title": "Frameworks & Spring",
+          "obligation": "Mandatory",
+          "expected": "Average",
+          "timeBudget": "7 min",
+          "sessionQuestionCount": 4,
+          "questions": [
+            {
+              "id": "frameworks-spring-q1",
+              "kind": "technical_question",
+              "question": "What is Inversion of Control (IoC) and Dependency Injection (DI)? How does Spring implement them?",
+              "group": "di",
+              "complexity": 2,
+              "sourceOrder": 1,
+              "modelAnswer": "Inversion of Control means that the framework controls the lifecycle and wiring of objects instead of your application code manually creating and connecting objects. Dependency Injection is the specific mechanism Spring uses: instead of a class instantiating its dependencies with `new`, they are *injected* — provided from outside, typically by the Spring IoC container. Spring achieves this through the `ApplicationContext`, which reads configuration (annotations like `@Component`, `@Service`, `@Autowired`, or XML), creates beans, and injects them where needed. This decouples components, makes them easier to test (you can inject mocks), and centralizes configuration.",
+              "followUps": [
+                "What are the three types of dependency injection in Spring (constructor, setter, field)?",
+                "What is a Spring bean scope? Name at least two scopes."
+              ],
+              "strongSignals": [
+                "- Clearly separates IoC (principle) from DI (mechanism)"
+              ],
+              "weakSignals": [
+                "- Uses DI and IoC interchangeably without distinction"
+              ]
+            },
+            {
+              "id": "frameworks-spring-q2",
+              "kind": "technical_question",
+              "question": "What is the difference between @Component, @Service, @Repository, and @Controller?",
+              "group": "di",
+              "complexity": 2,
+              "sourceOrder": 2,
+              "modelAnswer": "All are specializations of @Component (mark beans for component scanning). @Service marks business logic; @Repository marks data access layer (also adds exception translation); @Controller marks MVC controllers. The semantic difference helps with code clarity and allows layer-specific behaviour like exception translation for @Repository.",
+              "followUps": [
+                "What does component scanning mean and how do you enable it?",
+                "When would you use @Bean inside a @Configuration class instead of @Component?"
+              ],
+              "strongSignals": [
+                "- Knows all are @Component specializations",
+                "mentions exception translation for @Repository",
+                "knows @Bean for third-party classes"
+              ],
+              "weakSignals": [
+                "- Cannot distinguish",
+                "thinks they are entirely different mechanisms"
+              ]
+            },
+            {
+              "id": "frameworks-spring-q3",
+              "kind": "technical_question",
+              "question": "How do you configure a bean in Spring? Describe at least two ways.",
+              "group": "di",
+              "complexity": 2,
+              "sourceOrder": 3,
+              "modelAnswer": "The most common modern approach is annotation-based: annotating a class with `@Component` (or stereotypes like `@Service`, `@Repository`, `@Controller`) causes Spring to detect and register it as a bean via component scanning (`@ComponentScan`). The second approach is Java-based configuration: a `@Configuration` class with `@Bean` methods, where the return value of each method becomes a Spring-managed bean — useful for third-party classes you cannot annotate. A third, older approach is XML configuration using `<bean>` elements in `applicationContext.xml`. `@Bean` methods in `@Configuration` classes offer the most explicit control and are preferred for infrastructure beans.",
+              "followUps": [
+                "What is the difference between `@Component`, `@Service`, and `@Repository`?",
+                "What is `@Autowired` and when would you use `@Qualifier`?"
+              ],
+              "strongSignals": [
+                "- Knows at least two configuration approaches"
+              ],
+              "weakSignals": [
+                "- Only knows annotation scanning, unaware of `@Bean` / `@Configuration`"
+              ]
+            },
+            {
+              "id": "frameworks-spring-q4",
+              "kind": "technical_question",
+              "question": "What are the main modules of the Spring Framework, and what is each used for?",
+              "group": "spring-boot",
+              "complexity": 2,
+              "sourceOrder": 4,
+              "modelAnswer": "Spring is organized into modules. **Spring Core** provides the IoC container and DI foundation. **Spring MVC** handles web requests using the Model-View-Controller pattern and enables building REST APIs with `@RestController`. **Spring Data** simplifies database access, providing repository abstractions over JPA/Hibernate. **Spring Security** handles authentication and authorization. **Spring Boot** is a convention-over-configuration layer that auto-configures many of these modules and embeds a web server, making application startup far simpler. **Spring AOP** provides aspect-oriented programming for cross-cutting concerns like logging or transactions.",
+              "followUps": [
+                "What is the difference between `@Controller` and `@RestController`?",
+                "What does `@SpringBootApplication` do?"
+              ],
+              "strongSignals": [
+                "- Names at least 4 modules with correct descriptions"
+              ],
+              "weakSignals": [
+                "- Thinks \"Spring\" is a single thing, not a collection of modules"
+              ]
+            },
+            {
+              "id": "frameworks-spring-q5",
+              "kind": "technical_question",
+              "question": "What does Spring Boot auto-configuration do?",
+              "group": "spring-boot",
+              "complexity": 2,
+              "sourceOrder": 5,
+              "modelAnswer": "Auto-configuration attempts to automatically configure a Spring application based on the JARs on the classpath. If spring-web is present, it configures DispatcherServlet; if H2 is present, it configures an in-memory DataSource. It uses @ConditionalOn... annotations to apply configuration only when certain conditions are met. You can override defaults by providing your own beans.",
+              "followUps": [
+                "How can you see what auto-configuration was applied in your app?",
+                "How do you exclude a specific auto-configuration?"
+              ],
+              "strongSignals": [
+                "- Explains classpath-driven conditions",
+                "knows --debug or actuator/conditions endpoint",
+                "uses exclude in @SpringBootApplication"
+              ],
+              "weakSignals": [
+                "- Thinks auto-config means \"no configuration needed\"",
+                "cannot explain how to override"
+              ]
+            },
+            {
+              "id": "frameworks-spring-q6",
+              "kind": "technical_question",
+              "question": "What is the difference between @RequestParam and @PathVariable?",
+              "group": "rest",
+              "complexity": 2,
+              "sourceOrder": 6,
+              "modelAnswer": "@PathVariable extracts values from the URI path (`/users/{id}` → @PathVariable Long id). @RequestParam extracts values from the query string (`/users?page=2` → @RequestParam int page). Path variables are for resource identity; request params are for filtering/pagination/optional options.",
+              "followUps": [
+                "How do you make a request parameter optional?",
+                "When would you use @RequestBody instead?"
+              ],
+              "strongSignals": [
+                "- Correct URI vs query distinction",
+                "knows required=false for optional",
+                "knows @RequestBody for POST JSON"
+              ],
+              "weakSignals": [
+                "- Confuses the two",
+                "cannot give a URL example"
+              ]
+            },
+            {
+              "id": "frameworks-spring-q7",
+              "kind": "technical_question",
+              "question": "What is the difference between JPA and Hibernate?",
+              "group": "data",
+              "complexity": 2,
+              "sourceOrder": 7,
+              "modelAnswer": "JPA (Java Persistence API) is a *specification* — a set of interfaces and annotations defined by the Jakarta EE standard that describes how Java objects should be mapped to relational databases. Hibernate is the most popular *implementation* of that specification. You write your code against JPA interfaces (`EntityManager`, `@Entity`, `@Table`, `@Column`), and at runtime Hibernate (or another JPA provider like EclipseLink) does the actual work. This separation means you can theoretically swap Hibernate for another JPA provider. In practice, most Spring Data JPA applications use Hibernate as the default provider, and developers often use Hibernate-specific features on top of the JPA standard.",
+              "followUps": [
+                "What is the difference between `persist()` and `merge()` in JPA?",
+                "What is the N+1 query problem in Hibernate, and how do you avoid it?"
+              ],
+              "strongSignals": [
+                "- Correctly identifies JPA as a spec and Hibernate as an implementation"
+              ],
+              "weakSignals": [
+                "- Thinks JPA and Hibernate are synonyms"
+              ]
+            },
+            {
+              "id": "frameworks-spring-q8",
+              "kind": "technical_question",
+              "question": "What is the difference between FetchType.LAZY and FetchType.EAGER in JPA?",
+              "group": "data",
+              "complexity": 2,
+              "sourceOrder": 8,
+              "modelAnswer": "EAGER loads related entities immediately when the parent is loaded. LAZY defers loading until the association is accessed. Lazy is generally preferred for performance — you avoid loading data you do not need. EAGER can cause N+1 problems and over-fetching. Default: @OneToMany/@ManyToMany are LAZY; @ManyToOne/@OneToOne are EAGER.",
+              "followUps": [
+                "What is the LazyInitializationException and when does it occur?",
+                "How do you solve the N+1 query problem?"
+              ],
+              "strongSignals": [
+                "- Knows defaults",
+                "explains LazyInitializationException (session closed)",
+                "mentions JOIN FETCH or @EntityGraph"
+              ],
+              "weakSignals": [
+                "- Cannot explain N+1",
+                "always uses EAGER without justification"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "data-storages",
+          "title": "Data Storages",
+          "obligation": "Mandatory",
+          "expected": "Entry",
+          "timeBudget": "8 min",
+          "sessionQuestionCount": 4,
+          "questions": [
+            {
+              "id": "data-storages-q1",
+              "kind": "technical_question",
+              "question": "What is ACID and why does it matter?",
+              "group": "relational",
+              "complexity": 1,
+              "sourceOrder": 1,
+              "modelAnswer": "ACID = Atomicity (all or nothing), Consistency (data stays valid), Isolation (concurrent transactions don't interfere), Durability (committed data survives crashes). ACID guarantees are provided by relational databases to ensure reliable transaction processing. Without ACID, concurrent writes can corrupt data or a crash can leave partial state.",
+              "followUps": [
+                "Give an example of an atomicity failure in a bank transfer.",
+                "What isolation levels exist and what anomalies do they prevent?"
+              ],
+              "strongSignals": [
+                "- Clear definitions with examples",
+                "knows isolation levels (READ COMMITTED, SERIALIZABLE)",
+                "explains dirty reads"
+              ],
+              "weakSignals": [
+                "- Memorised acronym but cannot explain anomalies"
+              ]
+            },
+            {
+              "id": "data-storages-q2",
+              "kind": "technical_question",
+              "question": "What are the different types of SQL JOINs?",
+              "group": "relational",
+              "complexity": 2,
+              "sourceOrder": 2,
+              "modelAnswer": "INNER JOIN — rows matching in both tables. LEFT JOIN — all rows from left, matching from right (NULL if no match). RIGHT JOIN — opposite of LEFT. FULL OUTER JOIN — all rows from both, NULLs where no match. CROSS JOIN — cartesian product. Most common in practice: INNER and LEFT.",
+              "followUps": [
+                "When would a LEFT JOIN return different results than an INNER JOIN?",
+                "What is a self-join? Give an example."
+              ],
+              "strongSignals": [
+                "- Correct visual mental model",
+                "gives practical LEFT JOIN example (find unmatched rows)",
+                "knows self-join (employee/manager)"
+              ],
+              "weakSignals": [
+                "- Confuses LEFT and RIGHT",
+                "cannot say when results differ"
+              ]
+            },
+            {
+              "id": "data-storages-q3",
+              "kind": "technical_question",
+              "question": "Explain the difference between INNER JOIN, LEFT JOIN, and RIGHT JOIN with an example.",
+              "group": "relational",
+              "complexity": 2,
+              "sourceOrder": 3,
+              "modelAnswer": "An `INNER JOIN` returns only rows where there is a match in *both* tables. A `LEFT JOIN` (or LEFT OUTER JOIN) returns all rows from the left table plus matching rows from the right; if there is no match on the right side, the right columns are `NULL`. A `RIGHT JOIN` is the mirror: all rows from the right table plus any matches from the left. For example, given `customers` and `orders` tables: `INNER JOIN` gives only customers who have placed orders; `LEFT JOIN customers ... orders` gives all customers, including those with no orders (with `NULL` order data); `RIGHT JOIN` would give all orders including orphaned orders with no matching customer.",
+              "followUps": [
+                "What is a FULL OUTER JOIN?",
+                "What is an index and why does it improve query performance?"
+              ],
+              "strongSignals": [
+                "- Explains NULL behavior for non-matching rows in outer joins"
+              ],
+              "weakSignals": [
+                "- Cannot explain when rows are included or excluded"
+              ]
+            },
+            {
+              "id": "data-storages-q4",
+              "kind": "technical_question",
+              "question": "Write a SQL query to find all customers who have placed more than 3 orders.",
+              "group": "relational",
+              "complexity": 2,
+              "sourceOrder": 4,
+              "modelAnswer": "```sql\r\nSELECT c.customer_id, c.name, COUNT(o.order_id) AS order_count\r\nFROM customers c\r\nINNER JOIN orders o ON c.customer_id = o.customer_id\r\nGROUP BY c.customer_id, c.name\r\nHAVING COUNT(o.order_id) > 3\r\nORDER BY order_count DESC;\r\n```\r\nKey points: `GROUP BY` aggregates rows per customer; `HAVING` filters *after* aggregation (unlike `WHERE` which filters rows before grouping); `COUNT` counts the number of orders per customer.",
+              "followUps": [
+                "What is the difference between `WHERE` and `HAVING`?",
+                "How would you modify the query to include customers with zero orders?"
+              ],
+              "strongSignals": [
+                "- Uses `GROUP BY` + `HAVING` correctly"
+              ],
+              "weakSignals": [
+                "- Tries to use `WHERE COUNT(...) > 3` — incorrect SQL"
+              ]
+            },
+            {
+              "id": "data-storages-q5",
+              "kind": "technical_question",
+              "question": "What is the difference between a primary key and a foreign key?",
+              "group": "relational",
+              "complexity": 2,
+              "sourceOrder": 5,
+              "modelAnswer": "A primary key uniquely identifies each row in a table; it must be unique and cannot be `NULL`. Every table should have exactly one primary key, though it may be composite (spanning multiple columns). A foreign key is a column (or columns) in one table that references the primary key of another table, enforcing referential integrity — you cannot insert a foreign key value that does not exist in the referenced table, and (depending on configuration) cannot delete a referenced row without handling dependent rows. Together they form the backbone of relational data modeling.",
+              "followUps": [
+                "What is referential integrity and how do `ON DELETE CASCADE` and `ON DELETE RESTRICT` differ?",
+                "Can a table have multiple foreign keys?"
+              ],
+              "strongSignals": [
+                "- Correctly explains uniqueness + non-null constraint for PK"
+              ],
+              "weakSignals": [
+                "- Confuses primary key with unique constraint"
+              ]
+            },
+            {
+              "id": "data-storages-q6",
+              "kind": "technical_question",
+              "question": "What is an index in a database and when should you add one?",
+              "group": "relational",
+              "complexity": 2,
+              "sourceOrder": 6,
+              "modelAnswer": "An index is a data structure (often B-tree) that speeds up read queries on indexed columns at the cost of slower writes and extra storage. Add indexes on columns used in WHERE, JOIN ON, or ORDER BY clauses with high cardinality. Avoid over-indexing — each write must update all indexes on the table.",
+              "followUps": [
+                "What is the difference between a clustered and non-clustered index?",
+                "What is a covering index?"
+              ],
+              "strongSignals": [
+                "- Explains trade-off",
+                "knows cardinality matters",
+                "explains clustered (determines physical order) vs non-clustered"
+              ],
+              "weakSignals": [
+                "- Thinks more indexes always help",
+                "cannot explain write overhead"
+              ]
+            },
+            {
+              "id": "data-storages-q7",
+              "kind": "technical_question",
+              "question": "What is the difference between SQL and NoSQL databases? When would you choose each?",
+              "group": "nosql",
+              "complexity": 2,
+              "sourceOrder": 7,
+              "modelAnswer": "SQL (relational) databases organize data into tables with a fixed schema, enforce ACID transactions, and use SQL for querying. They excel when data relationships are complex and consistency is critical (e.g., financial systems, ERP). NoSQL databases (document stores like MongoDB, key-value stores like Redis, column-family stores like Cassandra) offer flexible schemas, horizontal scalability, and often higher write throughput at the cost of weaker consistency guarantees. Choose SQL when you have structured relational data with complex queries and need strong consistency. Choose NoSQL when you need to store large volumes of varied/semi-structured data, require high scalability, or have access patterns that map well to key-value or document models.",
+              "followUps": [
+                "What does ACID stand for, and why does it matter?",
+                "What is Redis typically used for?"
+              ],
+              "strongSignals": [
+                "- Knows ACID and why it matters"
+              ],
+              "weakSignals": [
+                "- Says \"NoSQL is faster\" without any nuance"
+              ]
+            },
+            {
+              "id": "data-storages-q8",
+              "kind": "technical_question",
+              "question": "When would you choose a NoSQL database over a relational database?",
+              "group": "nosql",
+              "complexity": 2,
+              "sourceOrder": 8,
+              "modelAnswer": "Choose NoSQL when: data is document-oriented with flexible/varying schema (MongoDB); you need extreme horizontal scalability (Cassandra); data is key-value and ultra-low latency matters (Redis); graph relationships are the primary query pattern (Neo4j). Use RDBMS when strong consistency, complex queries, and ACID transactions are required.",
+              "followUps": [
+                "What does \"eventual consistency\" mean?",
+                "What type of NoSQL would you use for a product catalogue? Why?"
+              ],
+              "strongSignals": [
+                "- Matches NoSQL type to use case",
+                "explains eventual consistency",
+                "does not say NoSQL is always better"
+              ],
+              "weakSignals": [
+                "- Thinks NoSQL is always faster",
+                "cannot name types"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "architecture-design",
+          "title": "Software Architecture & Design",
+          "obligation": "Mandatory",
+          "expected": "Entry",
+          "timeBudget": "5 min",
+          "sessionQuestionCount": 3,
+          "questions": [
+            {
+              "id": "architecture-design-q1",
+              "kind": "technical_question",
+              "question": "Explain the four pillars of OOP: Encapsulation, Abstraction, Inheritance, and Polymorphism.",
+              "group": "oop",
+              "complexity": 2,
+              "sourceOrder": 1,
+              "modelAnswer": "**Encapsulation** bundles data and the methods that operate on it into a class, hiding internal state and exposing only a controlled interface (via getters/setters or public methods). **Abstraction** means exposing only relevant details and hiding complexity — interfaces and abstract classes are the primary tools. **Inheritance** allows a class to acquire fields and methods from a parent class, enabling code reuse and expressing \"is-a\" relationships. **Polymorphism** allows the same interface to refer to different underlying implementations: at runtime, a reference of type `Animal` can point to a `Dog` or `Cat`, and the correct overridden method is invoked.",
+              "followUps": [
+                "What are the SOLID principles? Briefly describe the Single Responsibility Principle.",
+                "Give a Java example where polymorphism is used."
+              ],
+              "strongSignals": [
+                "- Explains all four pillars with clarity and examples"
+              ],
+              "weakSignals": [
+                "- Can only recite definitions without examples"
+              ]
+            },
+            {
+              "id": "architecture-design-q2",
+              "kind": "technical_question",
+              "question": "Explain the SOLID principles. Which one do you find most useful day-to-day?",
+              "group": "principles",
+              "complexity": 2,
+              "sourceOrder": 2,
+              "modelAnswer": "S — Single Responsibility (class has one reason to change). O — Open/Closed (open for extension, closed for modification). L — Liskov Substitution (subtype can replace parent). I — Interface Segregation (no forced unused methods). D — Dependency Inversion (depend on abstractions). Most useful daily: SRP for keeping classes small; DIP for testability via dependency injection.",
+              "followUps": [
+                "Give an example of an SRP violation.",
+                "How does DIP relate to dependency injection in Spring?"
+              ],
+              "strongSignals": [
+                "- Explains each with example",
+                "connects DIP to Spring DI",
+                "identifies realistic violations"
+              ],
+              "weakSignals": [
+                "- Memorised acronym only",
+                "cannot give an example of any violation"
+              ]
+            },
+            {
+              "id": "architecture-design-q3",
+              "kind": "technical_question",
+              "question": "Describe the Singleton design pattern. How do you implement it in Java, and what are its drawbacks?",
+              "group": "patterns",
+              "complexity": 2,
+              "sourceOrder": 3,
+              "modelAnswer": "The Singleton pattern ensures that a class has only one instance and provides a global point of access to it. A classic thread-safe Java implementation uses a private constructor, a private static instance, and a synchronized or double-checked locking `getInstance()` method. A simpler approach is to use an `enum`, which Java guarantees to be a singleton by specification. Drawbacks include: it introduces global state (hard to test, violates single responsibility), makes unit testing difficult because you cannot easily inject a mock, creates hidden dependencies, and can cause issues in multi-classloader environments. Spring's singleton bean scope is a preferred alternative in application code.",
+              "followUps": [
+                "How does enum-based Singleton prevent issues with serialization and reflection?",
+                "Name two other GoF design patterns and briefly describe them."
+              ],
+              "strongSignals": [
+                "- Describes a correct thread-safe implementation"
+              ],
+              "weakSignals": [
+                "- Provides a non-thread-safe implementation without noting the issue"
+              ]
+            },
+            {
+              "id": "architecture-design-q4",
+              "kind": "technical_question",
+              "question": "What is the Builder design pattern, and when is it useful?",
+              "group": "patterns",
+              "complexity": 2,
+              "sourceOrder": 4,
+              "modelAnswer": "The Builder pattern separates the construction of a complex object from its representation, allowing the same construction process to produce different results. It is useful when a class has many optional constructor parameters — instead of a long constructor with many nulls or multiple telescoping constructors, you use a fluent builder: `new Person.Builder(\"John\").age(30).email(\"john@example.com\").build()`. This improves readability, makes it clear which fields are set, and allows the final object to be immutable. Lombok's `@Builder` annotation auto-generates this pattern, and many Java libraries (e.g., `StringBuilder`, `HttpClient.Builder`) use it extensively.",
+              "followUps": [
+                "How is Builder different from the Factory pattern?",
+                "How would you handle validation (e.g., required fields) in a Builder?"
+              ],
+              "strongSignals": [
+                "- Gives a fluent API example"
+              ],
+              "weakSignals": [
+                "- Cannot show or describe a builder API"
+              ]
+            },
+            {
+              "id": "architecture-design-q5",
+              "kind": "technical_question",
+              "question": "What is the difference between a layered architecture and a monolith?",
+              "group": "patterns",
+              "complexity": 2,
+              "sourceOrder": 5,
+              "modelAnswer": "A monolith is a deployment unit — one application with all code together. Layered architecture is a design pattern within any deployment unit, separating concerns into layers: presentation, business logic, data access. A monolith can use layered architecture. The opposite of a monolith is microservices (separate deployable services). Layered architecture improves maintainability inside a collocated codebase.",
+              "followUps": [
+                "What are the trade-offs of a monolith vs microservices for a startup?",
+                "Where does Spring Boot naturally enforce layered architecture?"
+              ],
+              "strongSignals": [
+                "- Distinguishes architecture pattern from deployment",
+                "explains startup trade-off",
+                "mentions @Controller/@Service/@Repository layers"
+              ],
+              "weakSignals": [
+                "- Thinks monolith means \"bad\" or \"no architecture\""
+              ]
+            },
+            {
+              "id": "architecture-design-q6",
+              "kind": "technical_question",
+              "question": "What design patterns have you used in practice? Describe one in detail.",
+              "group": "patterns",
+              "complexity": 2,
+              "sourceOrder": 6,
+              "modelAnswer": "Common beginner patterns: Singleton (one instance), Factory (create objects without specifying exact class), Builder (construct complex objects step by step), Observer (event/listener pattern), Strategy (swap algorithm at runtime). Example — Builder: used when constructing an object requires many optional parameters (e.g. HttpRequest.Builder), avoiding telescoping constructors.",
+              "followUps": [
+                "How is the Singleton pattern implemented in a thread-safe way in Java?",
+                "How does Spring use the Factory pattern?"
+              ],
+              "strongSignals": [
+                "- Gives concrete example from own work",
+                "explains why they chose it",
+                "knows Spring factory (ApplicationContext)"
+              ],
+              "weakSignals": [
+                "- Names patterns without explaining them",
+                "cannot relate to Spring or real code"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "testing",
+          "title": "Testing",
+          "obligation": "Mandatory",
+          "expected": "Entry",
+          "timeBudget": "5 min",
+          "sessionQuestionCount": 3,
+          "questions": [
+            {
+              "id": "testing-q1",
+              "kind": "technical_question",
+              "question": "What is the difference between a unit test and an integration test?",
+              "group": "unit",
+              "complexity": 1,
+              "sourceOrder": 1,
+              "modelAnswer": "Unit test — tests a single class/method in isolation, with dependencies mocked. Fast, no I/O, no Spring context. Integration test — tests interaction between multiple components (e.g. controller → service → repository → actual DB). Slower, requires more setup. Use unit tests to cover logic branches; integration tests to verify component wiring.",
+              "followUps": [
+                "What is a test double and what are the different kinds (mock, stub, spy)?",
+                "What ratio of unit to integration tests do you aim for?"
+              ],
+              "strongSignals": [
+                "- Clear isolation vs interaction distinction",
+                "defines mocks vs stubs",
+                "mentions test pyramid"
+              ],
+              "weakSignals": [
+                "- Only writes integration tests",
+                "does not know what mocking is"
+              ]
+            },
+            {
+              "id": "testing-q2",
+              "kind": "technical_question",
+              "question": "What is a unit test? How does it differ from an integration test?",
+              "group": "unit",
+              "complexity": 2,
+              "sourceOrder": 2,
+              "modelAnswer": "A unit test verifies the behavior of a single, isolated unit of code — typically a class or method — in isolation from its dependencies (databases, external services, other classes). Dependencies are replaced with mocks or stubs. Unit tests are fast, deterministic, and should not require any external infrastructure. An integration test verifies that multiple components work correctly together — for example, testing a Spring controller together with a service and a real (or in-memory) database. Integration tests are slower, more complex to set up, but catch problems that unit tests cannot (e.g., incorrect SQL queries, misconfigured beans).",
+              "followUps": [
+                "What is the difference between a mock and a stub?",
+                "What does the `@Test` annotation do in JUnit 5?"
+              ],
+              "strongSignals": [
+                "- Correctly distinguishes unit from integration tests (isolation is the key)"
+              ],
+              "weakSignals": [
+                "- Cannot explain what \"isolation\" means in testing context"
+              ]
+            },
+            {
+              "id": "testing-q3",
+              "kind": "technical_question",
+              "question": "Using JUnit and Mockito, write a unit test for a `calculateDiscount(double price, int loyaltyYears)` method that returns 10% off for 1+ year and 20% off for 3+ years.",
+              "group": "unit",
+              "complexity": 2,
+              "sourceOrder": 3,
+              "modelAnswer": "```java\r\nimport org.junit.jupiter.api.Test;\r\nimport static org.junit.jupiter.api.Assertions.*;\r\n\r\nclass DiscountServiceTest {\r\n\r\n    private final DiscountService discountService = new DiscountService();\r\n\r\n    @Test\r\n    void shouldReturnTenPercentDiscountForOneLoyaltyYear() {\r\n        double result = discountService.calculateDiscount(100.0, 1);\r\n        assertEquals(90.0, result, 0.001);\r\n    }\r\n\r\n    @Test\r\n    void shouldReturnTwentyPercentDiscountForThreeLoyaltyYears() {\r\n        double result = discountService.calculateDiscount(100.0, 3);\r\n        assertEquals(80.0, result, 0.001);\r\n    }\r\n\r\n    @Test\r\n    void shouldReturnFullPriceForZeroLoyaltyYears() {\r\n        double result = discountService.calculateDiscount(100.0, 0);\r\n        assertEquals(100.0, result, 0.001);\r\n    }\r\n}\r\n```",
+              "followUps": [
+                "Why do we pass a delta (`0.001`) to `assertEquals` when comparing doubles?",
+                "How would you mock a dependency (e.g., a `PricingRepository`) using Mockito?"
+              ],
+              "strongSignals": [
+                "- Writes multiple test cases covering all branches"
+              ],
+              "weakSignals": [
+                "- Writes only one test case (happy path)"
+              ]
+            },
+            {
+              "id": "testing-q4",
+              "kind": "technical_question",
+              "question": "How do you write a unit test with Mockito?",
+              "group": "unit",
+              "complexity": 2,
+              "sourceOrder": 4,
+              "modelAnswer": "Use @Mock to create a mock dependency and @InjectMocks for the class under test. Use when(...).thenReturn(...) to stub behaviour and verify(...) to assert interactions. Example: mock a UserRepository, stub findById, call UserService.getUser(), verify result. Add @ExtendWith(MockitoExtension.class) to enable Mockito in JUnit 5.",
+              "followUps": [
+                "What is the difference between Mockito.when() and doReturn()?",
+                "When would you use @Spy instead of @Mock?"
+              ],
+              "strongSignals": [
+                "- Writes correct example",
+                "knows verify",
+                "distinguishes @Mock vs @Spy (spy wraps real object)"
+              ],
+              "weakSignals": [
+                "- Cannot write basic when/thenReturn",
+                "confuses JUnit 4 vs 5 annotations"
+              ]
+            },
+            {
+              "id": "testing-q5",
+              "kind": "technical_question",
+              "question": "When should you write unit tests? Describe a real scenario where a unit test would have caught a bug.",
+              "group": "unit",
+              "complexity": 2,
+              "sourceOrder": 5,
+              "modelAnswer": "Unit tests should be written for any non-trivial business logic: calculations, validations, data transformations, conditional branching. A concrete scenario: a pricing service applies a promotional discount only on weekends. Without a unit test, a developer modifies the date-check condition and accidentally reverses the logic, giving the discount every day except weekends. A unit test with mocked `LocalDate` values for a Saturday, a Sunday, and a Monday would immediately catch this regression in CI before it reaches production.",
+              "followUps": [
+                "What is TDD (Test-Driven Development), and what are its benefits?",
+                "What percentage of code coverage is \"enough\"?"
+              ],
+              "strongSignals": [
+                "- Gives a concrete, plausible scenario"
+              ],
+              "weakSignals": [
+                "- Says \"tests are for QA, not developers\""
+              ]
+            },
+            {
+              "id": "testing-q6",
+              "kind": "technical_question",
+              "question": "What is the test pyramid and why does it matter?",
+              "group": "design",
+              "complexity": 2,
+              "sourceOrder": 6,
+              "modelAnswer": "The test pyramid (Mike Cohn) suggests: many fast unit tests at the base, fewer integration tests in the middle, fewest UI/end-to-end tests at the top. Higher tests are slower and more fragile. Inverting the pyramid (few unit, many E2E) leads to slow feedback loops and flaky test suites. Aim for fast local confidence via unit tests and validate integration at key boundaries.",
+              "followUps": [
+                "What is an anti-pattern called the \"ice cream cone\" and why is it bad?",
+                "Where do Spring slice tests (@WebMvcTest, @DataJpaTest) fit in the pyramid?"
+              ],
+              "strongSignals": [
+                "- Explains cost/speed trade-off",
+                "identifies ice cream cone anti-pattern",
+                "places slice tests at integration level"
+              ],
+              "weakSignals": [
+                "- Does not know the pyramid",
+                "writes only one type of test"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "modern-vcs",
+          "title": "Modern VCS (Git)",
+          "obligation": "Mandatory",
+          "expected": "Entry",
+          "timeBudget": "5 min",
+          "sessionQuestionCount": 3,
+          "questions": [
+            {
+              "id": "modern-vcs-q1",
+              "kind": "technical_question",
+              "question": "Walk me through your typical daily Git workflow on a team project.",
+              "group": "git-basics",
+              "complexity": 1,
+              "sourceOrder": 1,
+              "modelAnswer": "A typical workflow: `git pull` (or `git fetch` + `git merge`/`git rebase`) to sync the local branch with the latest remote changes; create a feature branch with `git checkout -b feature/my-feature` to isolate work; make changes, stage with `git add`, commit with `git commit -m \"descriptive message\"`; when ready, push the branch with `git push origin feature/my-feature` and open a pull/merge request for code review; after review and approval, the branch is merged and the feature branch is deleted.",
+              "followUps": [
+                "What is the difference between `git merge` and `git rebase`?",
+                "What does `git stash` do and when would you use it?"
+              ],
+              "strongSignals": [
+                "- Describes branching as part of daily workflow (not committing directly to main)"
+              ],
+              "weakSignals": [
+                "- Commits everything directly to `main`/`master`"
+              ]
+            },
+            {
+              "id": "modern-vcs-q2",
+              "kind": "technical_question",
+              "question": "What is the difference between `git fetch` and `git pull`?",
+              "group": "git-basics",
+              "complexity": 1,
+              "sourceOrder": 2,
+              "modelAnswer": "`git fetch` downloads commits, files, and refs from the remote repository into the local repository but does *not* merge them into any local branch. It updates the remote-tracking branches (e.g., `origin/main`) so you can see what changed remotely without affecting your working files. `git pull` is essentially `git fetch` followed by `git merge` (or `git rebase` if configured). This means `git pull` immediately updates your current branch. The safer habit is to `git fetch` first, inspect the incoming changes, and then merge or rebase intentionally — especially in shared branches where force-pushes could cause issues.",
+              "followUps": [
+                "What is a remote-tracking branch and how does it differ from a local branch?",
+                "How do you resolve a merge conflict in Git?"
+              ],
+              "strongSignals": [
+                "- Correctly identifies fetch as non-destructive"
+              ],
+              "weakSignals": [
+                "- Thinks fetch and pull are the same"
+              ]
+            },
+            {
+              "id": "modern-vcs-q3",
+              "kind": "technical_question",
+              "question": "What is a Git branch, and how does branching support team development?",
+              "group": "git-basics",
+              "complexity": 1,
+              "sourceOrder": 3,
+              "modelAnswer": "A Git branch is a lightweight, movable pointer to a commit — it lets you diverge from the main line of development to work on a feature, bug fix, or experiment without affecting the stable codebase. Branching supports team development by allowing multiple developers to work in parallel without stepping on each other's changes. Common branch strategies include Git Flow (feature/develop/release/hotfix branches), GitHub Flow (short-lived feature branches off main), and trunk-based development. Branches enable code reviews via pull requests, protect the main branch from unstable code, and make rollback straightforward.",
+              "followUps": [
+                "What is the purpose of a `hotfix` branch in Git Flow?",
+                "How do you delete a remote branch?"
+              ],
+              "strongSignals": [
+                "- Explains branch as a pointer to a commit (not a copy of the repo)"
+              ],
+              "weakSignals": [
+                "- Thinks a branch is a full copy of the repository"
+              ]
+            },
+            {
+              "id": "modern-vcs-q4",
+              "kind": "technical_question",
+              "question": "What is the difference between git merge and git rebase?",
+              "group": "git-basics",
+              "complexity": 1,
+              "sourceOrder": 4,
+              "modelAnswer": "`git merge` creates a merge commit that combines two branches, preserving history. `git rebase` moves commits from one branch onto another, rewriting history for a linear log. Merge is safe for shared branches; rebase is useful for cleaning up local feature branch history before merging. Golden rule: never rebase public/shared branches.",
+              "followUps": [
+                "What is a fast-forward merge?",
+                "What is an interactive rebase and when do you use it?"
+              ],
+              "strongSignals": [
+                "- Explains history difference",
+                "knows golden rule",
+                "uses interactive rebase to squash/reword"
+              ],
+              "weakSignals": [
+                "- Thinks rebase replaces merge",
+                "cannot explain interactive rebase"
+              ]
+            },
+            {
+              "id": "modern-vcs-q5",
+              "kind": "technical_question",
+              "question": "Explain the Git Flow branching strategy. What are its trade-offs?",
+              "group": "workflows",
+              "complexity": 2,
+              "sourceOrder": 5,
+              "modelAnswer": "Git Flow uses: main (production), develop (integration), feature/*, release/*, hotfix/* branches. Features branch from develop, merge back to develop. Releases branch from develop, merge to both main and develop. Hotfixes branch from main. Trade-offs: structured but complex for CI/CD. Trunk-based development is simpler for teams with good CI.",
+              "followUps": [
+                "When would you prefer trunk-based development over Git Flow?",
+                "How do you handle a hotfix in Git Flow?"
+              ],
+              "strongSignals": [
+                "- Knows all branch types",
+                "compares to trunk-based",
+                "explains hotfix process"
+              ],
+              "weakSignals": [
+                "- Only knows feature branches",
+                "cannot explain release or hotfix flow"
+              ]
+            },
+            {
+              "id": "modern-vcs-q6",
+              "kind": "technical_question",
+              "question": "You used AI to generate a commit message from a diff. What makes an AI-generated commit message risky and how do you validate it?",
+              "group": "collaboration",
+              "complexity": 2,
+              "sourceOrder": 6,
+              "modelAnswer": "AI may summarise what changed but not why, miss important context (breaking changes, ticket references), use vague language (\"fix bug\", \"update file\"), or omit relevant scope. Validate by: checking message accurately describes the intent (not just the diff); ensuring it follows team conventions (e.g., Conventional Commits); adding ticket/issue references; reviewing that it does not omit side effects or breaking changes.",
+              "followUps": [
+                "What makes a good commit message according to Conventional Commits?",
+                "How would you review a PR where all commit messages were AI-generated?"
+              ],
+              "strongSignals": [
+                "- Distinguishes what vs why",
+                "knows Conventional Commits",
+                "checks for breaking change annotations"
+              ],
+              "weakSignals": [
+                "- Accepts AI message verbatim",
+                "does not know commit conventions"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "api-design",
+          "title": "API Design *(Optional — include if time allows)*",
+          "obligation": "Optional",
+          "expected": "Entry",
+          "timeBudget": "~5 min",
+          "sessionQuestionCount": 2,
+          "questions": [
+            {
+              "id": "api-design-q1",
+              "kind": "technical_question",
+              "question": "What are the HTTP methods and which are idempotent?",
+              "group": "rest-basics",
+              "complexity": 1,
+              "sourceOrder": 1,
+              "modelAnswer": "GET (read, safe+idempotent), POST (create, neither), PUT (replace, idempotent), PATCH (partial update, not strictly), DELETE (remove, idempotent), HEAD (headers only), OPTIONS (capabilities). Idempotent = same request repeated has same effect. Safe = no side effects.",
+              "followUps": [
+                "What HTTP status codes would you return for create, not found, and server error?",
+                "When would you use PATCH over PUT?"
+              ],
+              "strongSignals": [
+                "- Knows idempotency definition",
+                "correct status codes (201, 404, 500)",
+                "explains PUT vs PATCH (full vs partial)"
+              ],
+              "weakSignals": [
+                "- Cannot explain idempotency",
+                "uses POST for everything"
+              ]
+            },
+            {
+              "id": "api-design-q2",
+              "kind": "technical_question",
+              "question": "What is the difference between HTTP and HTTPS? Why does it matter for APIs?",
+              "group": "rest-basics",
+              "complexity": 1,
+              "sourceOrder": 2,
+              "modelAnswer": "HTTP (HyperText Transfer Protocol) transmits data in plain text, making it vulnerable to interception (man-in-the-middle attacks). HTTPS adds TLS (Transport Layer Security) encryption on top of HTTP, ensuring that data exchanged between client and server is encrypted, the server's identity is verified via a certificate, and data integrity is maintained. For APIs, HTTPS is mandatory for any API that handles authentication tokens, personal data, or financial information. Using HTTP for such APIs exposes credentials and data to any network observer.",
+              "followUps": [
+                "What is the role of an SSL/TLS certificate in HTTPS?",
+                "What HTTP status codes do you know and what do they represent?"
+              ],
+              "strongSignals": [
+                "- Correctly explains TLS/SSL encryption"
+              ],
+              "weakSignals": [
+                "- Thinks HTTPS is \"optional extra security\""
+              ]
+            },
+            {
+              "id": "api-design-q3",
+              "kind": "technical_question",
+              "question": "How do you design RESTful resource URLs?",
+              "group": "rest-basics",
+              "complexity": 2,
+              "sourceOrder": 3,
+              "modelAnswer": "Use nouns for resources (not verbs): `/users`, `/orders/{id}`. Use plural nouns. Use path hierarchy for relationships: `/users/{id}/orders`. Use HTTP methods for operations (GET=read, POST=create, PUT/PATCH=update, DELETE=remove). Avoid `/getUser` or `/createOrder` — the method conveys the action. Keep URLs lowercase with hyphens not underscores.",
+              "followUps": [
+                "How would you represent creating an order for a specific user?",
+                "How do you handle actions that don't map neatly to CRUD (e.g., \"publish an article\")?"
+              ],
+              "strongSignals": [
+                "- Nouns not verbs",
+                "nesting for sub-resources",
+                "handles non-CRUD (POST /articles/{id}/publish)"
+              ],
+              "weakSignals": [
+                "- Uses verb-based URLs",
+                "cannot model sub-resources"
+              ]
+            },
+            {
+              "id": "api-design-q4",
+              "kind": "technical_question",
+              "question": "What is REST? What are its key constraints?",
+              "group": "rest-basics",
+              "complexity": 2,
+              "sourceOrder": 4,
+              "modelAnswer": "REST (Representational State Transfer) is an architectural style for distributed hypermedia systems, not a protocol. Its key constraints are: **Statelessness** (each request contains all information needed; server stores no session state); **Client-Server** separation (client and server are independent); **Uniform Interface** (consistent resource identification via URIs, HTTP methods — GET, POST, PUT, DELETE — and standard representations like JSON/XML); **Cacheability** (responses should indicate whether they are cacheable); **Layered System** (client doesn't know if it talks to the actual server or a proxy). REST APIs use HTTP verbs semantically: GET for reading, POST for creating, PUT/PATCH for updating, DELETE for deleting.",
+              "followUps": [
+                "What is the difference between PUT and PATCH?",
+                "How would you design a REST endpoint to get all orders for a customer?"
+              ],
+              "strongSignals": [
+                "- Lists statelessness as the most important constraint"
+              ],
+              "weakSignals": [
+                "- Thinks REST is a protocol (it is an architectural style)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "software-dev-processes",
+          "title": "Software Development Processes *(Optional — include if time allows)*",
+          "obligation": "Optional",
+          "expected": "Entry",
+          "timeBudget": "~5 min",
+          "sessionQuestionCount": 2,
+          "questions": [
+            {
+              "id": "software-dev-processes-q1",
+              "kind": "technical_question",
+              "question": "What are the main phases of the Software Development Lifecycle (SDLC)?",
+              "group": "agile",
+              "complexity": 1,
+              "sourceOrder": 1,
+              "modelAnswer": "The classic SDLC phases are: **Requirements gathering** (understanding what to build and why); **System design** (architecture, data models, API contracts); **Implementation** (writing code); **Testing** (unit, integration, UAT); **Deployment** (releasing to production); **Maintenance** (bug fixes, enhancements, monitoring). Modern Agile iterations compress these phases into short sprints where all phases occur repeatedly, rather than once sequentially as in Waterfall. Understanding the full lifecycle helps developers appreciate that writing code is only one part of delivering working software.",
+              "followUps": [
+                "What is the difference between Agile and Waterfall methodologies?",
+                "What is a sprint in Scrum, and what events happen within it?"
+              ],
+              "strongSignals": [
+                "- Names all six phases correctly"
+              ],
+              "weakSignals": [
+                "- Can only name coding and testing as SDLC phases"
+              ]
+            },
+            {
+              "id": "software-dev-processes-q2",
+              "kind": "technical_question",
+              "question": "What are the core Scrum ceremonies and what is the purpose of each?",
+              "group": "agile",
+              "complexity": 1,
+              "sourceOrder": 2,
+              "modelAnswer": "Sprint Planning (agree what to deliver); Daily Standup (sync on progress/blockers); Sprint Review (demo to stakeholders); Sprint Retrospective (improve process). Backlog Refinement is often added. Sprints are fixed time-boxes (1-4 weeks). The Scrum Master removes impediments; the Product Owner prioritises the backlog.",
+              "followUps": [
+                "What is the Definition of Done and why is it important?",
+                "What is velocity and how is it used in sprint planning?"
+              ],
+              "strongSignals": [
+                "- Knows all ceremonies and their purpose",
+                "can explain Definition of Done",
+                "discusses velocity"
+              ],
+              "weakSignals": [
+                "- Only knows standup",
+                "confuses Scrum with general Agile"
+              ]
+            },
+            {
+              "id": "software-dev-processes-q3",
+              "kind": "technical_question",
+              "question": "What is CI/CD? Why is it valuable for a development team?",
+              "group": "quality",
+              "complexity": 2,
+              "sourceOrder": 3,
+              "modelAnswer": "CI (Continuous Integration) is the practice of frequently merging developer changes into a shared branch and automatically running builds and tests to detect integration issues early. CD (Continuous Delivery or Deployment) extends CI by automatically deploying validated code to staging (Delivery) or even production (Deployment). The value: bugs are detected close to their introduction (cheapest to fix); teams get fast feedback; manual release processes are replaced with reliable automated pipelines; and software is always in a deployable state. Common CI/CD tools include GitHub Actions, Jenkins, GitLab CI, and Azure DevOps.",
+              "followUps": [
+                "What is the difference between Continuous Delivery and Continuous Deployment?",
+                "What would you put in a CI pipeline for a Java Spring Boot project?"
+              ],
+              "strongSignals": [
+                "- Correctly separates CI from CD"
+              ],
+              "weakSignals": [
+                "- Thinks CI is just \"pushing to Git\""
+              ]
+            },
+            {
+              "id": "software-dev-processes-q4",
+              "kind": "technical_question",
+              "question": "What is a code review? What do you look for when reviewing someone's code?",
+              "group": "quality",
+              "complexity": 2,
+              "sourceOrder": 4,
+              "modelAnswer": "Code review is a peer examination of code changes before merging. Look for: correctness (does it do what the ticket says?), edge cases and error handling, readability and naming, security issues (SQL injection, exposed secrets), test coverage, adherence to team conventions, and performance red flags (N+1 queries, unbounded loops). Avoid nitpicking style if a linter handles it.",
+              "followUps": [
+                "How do you give critical feedback in a code review without being discouraging?",
+                "What should NOT be in a code review (i.e., should be automated)?"
+              ],
+              "strongSignals": [
+                "- Prioritises correctness",
+                "knows what to automate (formatting, lint)",
+                "gives constructive feedback framing"
+              ],
+              "weakSignals": [
+                "- Only checks formatting",
+                "never approves without 100% understanding everything"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ai",
+          "title": "AI Basics & Daily Tools *(Optional — include if time allows)*",
+          "obligation": "Optional",
+          "expected": "Awareness",
+          "timeBudget": "10 min",
+          "sessionQuestionCount": 3,
+          "questions": [
+            {
+              "id": "ai-q1",
+              "kind": "technical_question",
+              "question": "What AI coding tools have you used, and what kind of tasks do you use them for?",
+              "group": "tooling-basics",
+              "complexity": 1,
+              "sourceOrder": 1,
+              "modelAnswer": "Common tools: GitHub Copilot (code completion/generation), ChatGPT/Claude (explanation, debugging, writing boilerplate), Tabnine (code completion), Cursor (AI-native IDE). Useful for: generating boilerplate, explaining unfamiliar code, suggesting test cases, drafting commit messages, unblocking on syntax you have forgotten. Should not be used blindly for logic, security-sensitive code, or as a substitute for understanding.",
+              "followUps": [
+                "Give an example of a task where you used an AI tool this week.",
+                "What is one thing you would NOT ask an AI tool to do? Why?"
+              ],
+              "strongSignals": [
+                "- Uses AI as a productivity aid, not a crutch"
+              ],
+              "weakSignals": [
+                "- Has never used any AI tool in development"
+              ]
+            },
+            {
+              "id": "ai-q2",
+              "kind": "technical_question",
+              "question": "How do you use GitHub Copilot or a similar tool when writing a method you are unsure how to implement?",
+              "group": "tooling-basics",
+              "complexity": 2,
+              "sourceOrder": 2,
+              "modelAnswer": "Start by writing a clear method signature and a descriptive comment explaining the intent. Copilot uses this context to suggest an implementation. Review the suggestion line by line — check logic, edge cases, and whether it handles nulls correctly. Run existing tests. If the suggestion is wrong, refine the comment or prompt. Never paste suggestions without reading them.",
+              "followUps": [
+                "What context information makes Copilot suggestions more accurate?",
+                "Has Copilot ever suggested something that looked right but was subtly wrong?"
+              ],
+              "strongSignals": [
+                "- Writes intent-first (comment or clear name before implementation)"
+              ],
+              "weakSignals": [
+                "- Accepts all suggestions without review"
+              ]
+            },
+            {
+              "id": "ai-q3",
+              "kind": "technical_question",
+              "question": "How do you write a prompt to ask an AI to explain a confusing error message?",
+              "group": "prompt-engineering",
+              "complexity": 1,
+              "sourceOrder": 3,
+              "modelAnswer": "Include: the full error message (not paraphrased), relevant stack trace lines, the code that triggered it, and context about what you were trying to do. Bad prompt: \"Why am I getting a NullPointerException?\" Good prompt: \"I get a NullPointerException at line X. Here is the stack trace and the method. I think the issue is in [Y]. What is causing it and how do I fix it?\"",
+              "followUps": [
+                "What makes a prompt context-rich vs context-poor?",
+                "How do you verify the AI's explanation is actually correct?"
+              ],
+              "strongSignals": [
+                "- Includes full error + code + context in prompt"
+              ],
+              "weakSignals": [
+                "- Sends only the error message text"
+              ]
+            },
+            {
+              "id": "ai-q4",
+              "kind": "technical_question",
+              "question": "What information do you include in a prompt when asking AI to help you debug something?",
+              "group": "prompt-engineering",
+              "complexity": 2,
+              "sourceOrder": 4,
+              "modelAnswer": "Effective debugging prompts include: what you expected vs what actually happened, the code section and its context, the full error or incorrect output, what you have already tried, and any relevant environment info (Java version, framework version). The more specific the problem statement, the more targeted the response. Avoid prompts like \"fix my code\" without context.",
+              "followUps": [
+                "If the AI's first suggestion does not work, how do you refine your prompt?",
+                "How do you decide if the AI debugging suggestion actually fixed the root cause?"
+              ],
+              "strongSignals": [
+                "- Structures prompt with expected vs actual, what was tried"
+              ],
+              "weakSignals": [
+                "- Sends entire codebase without narrowing down"
+              ]
+            },
+            {
+              "id": "ai-q5",
+              "kind": "technical_question",
+              "question": "What do you do before using AI-generated code in a pull request?",
+              "group": "ai-risk",
+              "complexity": 2,
+              "sourceOrder": 5,
+              "modelAnswer": "Review the code line by line as if you wrote it — you are responsible for it regardless of origin. Check: does it handle edge cases and nulls? Are there any security issues (SQL injection, exposed credentials)? Does it follow team conventions? Are tests present and meaningful? Run the tests. If there are no tests, add them. Check that libraries used are approved and up to date.",
+              "followUps": [
+                "What is one specific security risk you would check for in AI-generated code?",
+                "Would you tell your reviewer that code was AI-generated? Why?"
+              ],
+              "strongSignals": [
+                "- Treats AI code with same scrutiny as own code"
+              ],
+              "weakSignals": [
+                "- Submits AI code without reading it"
+              ]
+            },
+            {
+              "id": "ai-q6",
+              "kind": "technical_question",
+              "question": "Describe a situation where trusting AI output without review could cause a problem. How would you prevent it?",
+              "group": "ai-risk",
+              "complexity": 3,
+              "sourceOrder": 6,
+              "modelAnswer": "Example: AI suggests a database query without parameterisation — leads to SQL injection. Or it generates a password hashing function using MD5 — insecure. Or it produces a date parsing logic that breaks for certain locales. Prevention: always code-review AI suggestions against security best practices, run full test suite, and use static analysis tools (SpotBugs, SonarQube) to catch common vulnerabilities.",
+              "followUps": [
+                "What automated tools help catch AI-generated security issues?",
+                "How would you teach a new team member to safely use AI coding tools?"
+              ],
+              "strongSignals": [
+                "- Gives a concrete security or correctness failure scenario"
+              ],
+              "weakSignals": [
+                "- Cannot think of a scenario where AI could be wrong"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase-3",
+      "title": "PRACTICAL TASKS (10 min)",
+      "type": "practical",
+      "items": [
+        {
+          "id": "practical-1",
+          "kind": "practical_task",
+          "title": "Find All Duplicates in a List",
+          "prompt": "> \"Write a Java method that takes a `List<Integer>` and returns a `List<Integer>` containing all values that appear more than once. The result should not contain duplicates. For example, given `[1, 2, 3, 2, 4, 3, 5]`, your method should return `[2, 3]`.\"\r\n\r\n**Time:** 5 min | **Difficulty:** Easy",
+          "timeBudget": "5 min",
+          "primaryArea": "java-core",
+          "evaluationCriteria": [
+            "✅ Chooses appropriate data structures (`Set` for O(1) lookup)",
+            "✅ Returns unique duplicates only (no repetition in result)",
+            "✅ Considers null handling or edge cases (empty list, no duplicates)",
+            "✅ Uses Streams or loops correctly",
+            "✅ Explains their approach before writing",
+            "⚠️ Uses O(n²) nested loops without consideration of performance",
+            "⚠️ Returns duplicates multiple times (e.g., `[2, 2, 3, 3]`)",
+            "⚠️ Does not compile mentally — syntax errors that reveal shallow Java familiarity"
+          ]
+        },
+        {
+          "id": "practical-2",
+          "kind": "practical_task",
+          "title": "Write a Unit Test",
+          "prompt": "> \"Given this method, write unit tests using JUnit 5 that adequately cover its behavior:\r\n>\r\n> ```java\r\n> public String categorizeAge(int age) {\r\n>     if (age < 0) throw new IllegalArgumentException(\"Age cannot be negative\");\r\n>     if (age < 18) return \"Minor\";\r\n>     if (age < 65) return \"Adult\";\r\n>     return \"Senior\";\r\n> }\r\n> ```\"\r\n\r\n**Time:** 5 min | **Difficulty:** Easy",
+          "timeBudget": "5 min",
+          "primaryArea": "testing",
+          "evaluationCriteria": [
+            "✅ Tests all branches including the exception path",
+            "✅ Tests boundary values (0, 17, 18, 64, 65)",
+            "✅ Uses `assertThrows` for expected exceptions",
+            "✅ Writes descriptive test method names",
+            "✅ Knows `@ParameterizedTest` (bonus)",
+            "⚠️ Only tests the happy path",
+            "⚠️ Does not test the exception branch",
+            "⚠️ Uses generic method names like `test1()`, `test2()`",
+            "⚠️ Misses boundary values (only tests midpoints)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase-4",
+      "title": "BEHAVIORAL QUESTIONS (5 min)",
+      "type": "behavioral",
+      "items": [
+        {
+          "id": "behavioral-1",
+          "kind": "behavioral_question",
+          "question": "Tell me about a time you made a mistake in your code that reached production or was caught in code review. What happened and what did you learn?",
+          "goodPatterns": [],
+          "weakPatterns": []
+        },
+        {
+          "id": "behavioral-2",
+          "kind": "behavioral_question",
+          "question": "How do you handle working on something you don't fully understand yet?",
+          "goodPatterns": [],
+          "weakPatterns": []
+        },
+        {
+          "id": "behavioral-3",
+          "kind": "behavioral_question",
+          "question": "Describe a situation where you had to work closely with teammates who had a different approach or opinion from yours. How did you resolve it?",
+          "goodPatterns": [],
+          "weakPatterns": []
+        },
+        {
+          "id": "behavioral-4",
+          "kind": "behavioral_question",
+          "question": "What have you done recently to improve as a developer outside of your job or studies?",
+          "goodPatterns": [],
+          "weakPatterns": []
+        }
+      ]
+    },
+    {
+      "id": "phase-5",
+      "title": "WRAP-UP (3 min)",
+      "type": "wrap_up",
+      "items": [
+        {
+          "id": "wrap-up-1",
+          "kind": "wrap_up_note",
+          "content": "> **Interviewer note:** Reserve 2–3 minutes at the end for the candidate to ask their own questions. This signals respect, and the quality of questions often reveals motivation and intellectual curiosity. Do not skip this.\r\n\r\n**Say to the candidate:**\r\n> *\"That's all my questions — thank you for your thoughtful answers. Now it's your turn: do you have any questions about the role, the team, or what working here looks like day to day?\"*\r\n\r\n### Questions strong Junior candidates typically ask:\r\n\r\n1. *\"What does the onboarding process look like for new engineers? How long before I'd be contributing to production code?\"* — shows eagerness to contribute and self-awareness\r\n2. *\"How does the team handle code reviews? What does a typical pull request process look like?\"* — signals interest in craft and learning\r\n3. *\"What does a typical sprint look like? How are tasks assigned to developers?\"* — indicates Agile awareness and desire to understand team dynamics\r\n4. *\"What opportunities are there for mentoring or learning from more senior engineers?\"* — signals growth mindset and humility\r\n5. *\"What tech stack is the team currently using, and is there any planned migration or new technology adoption?\"* — technical curiosity and forward-thinking\r\n\r\n### Closing the interview professionally:\r\n\r\n> *\"Thank you very much for your time today — I really enjoyed our conversation. We'll be in touch with next steps within [X business days]. You'll hear from [recruiter name / HR] about the outcome. Safe travels, and have a great rest of your day!\"*\r\n\r\n---"
+        }
+      ]
+    }
+  ],
+  "assessmentTemplate": {
+    "hireDecisionOptions": [
+      "Hire",
+      "No Hire",
+      "On Hold"
+    ],
+    "levelSpecificScoreFields": [],
+    "levelSpecificNoteFields": [],
+    "recommendationOptions": [
+      "Hire as Junior",
+      "Hire as Associate",
+      "No Hire"
+    ],
+    "thresholdReference": {
+      "minimumAverage": null,
+      "minimumAreaScore": null,
+      "notes": ""
+    },
+    "level": "Junior"
+  }
+}

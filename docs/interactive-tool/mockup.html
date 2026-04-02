@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interview Driver Mockup</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --panel-2: #1f2937;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --good: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Segoe UI, Arial, sans-serif;
+      background: linear-gradient(180deg, #0b1220, #111827);
+      color: var(--text);
+    }
+    .app {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      min-height: 100vh;
+    }
+    .sidebar {
+      border-right: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.9);
+      padding: 20px;
+    }
+    .sidebar h1 {
+      font-size: 20px;
+      margin: 0 0 8px;
+    }
+    .muted { color: var(--muted); }
+    .nav {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .nav button, .btn {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .nav button.active, .btn.primary {
+      background: #0ea5e9;
+      color: #08111d;
+      border-color: #38bdf8;
+      font-weight: 600;
+    }
+    .content {
+      padding: 28px;
+      display: grid;
+      gap: 18px;
+    }
+    .card {
+      background: rgba(17, 24, 39, 0.95);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .row {
+      display: grid;
+      gap: 16px;
+    }
+    .row.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .row.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0b1220;
+      color: var(--text);
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    .chip {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      margin-right: 8px;
+      margin-bottom: 8px;
+      color: var(--muted);
+    }
+    .timer {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .question {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 14px;
+      background: #0b1220;
+    }
+    .scale {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .scale span {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+    }
+    .table th, .table td {
+      border: 1px solid var(--border);
+      padding: 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    .table th { background: #0b1220; }
+    .status-good { color: var(--good); }
+    .status-warn { color: var(--warn); }
+    .status-bad { color: var(--bad); }
+    code {
+      background: #0b1220;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    @media (max-width: 900px) {
+      .app { grid-template-columns: 1fr; }
+      .row.two, .row.three { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <h1>Interview Driver</h1>
+      <div class="muted">Clickable mockup for the tool based on your Markdown guides.</div>
+
+      <div class="card" style="margin-top:16px;padding:14px;">
+        <div class="muted" style="font-size:12px;">Session</div>
+        <div style="margin-top:6px;font-weight:600;">John Doe — Senior</div>
+        <div class="timer" id="timer">01:17:24</div>
+        <div class="muted">Live interview timer pinned across pages</div>
+      </div>
+
+      <div class="nav">
+        <button class="active" onclick="show('start')">1. Candidate Start</button>
+        <button onclick="show('phase')">2. Interview Phase View</button>
+        <button onclick="show('question')">3. Question Capture</button>
+        <button onclick="show('summary')">4. Final Summary</button>
+        <button onclick="show('source')">5. Source Strategy</button>
+      </div>
+    </aside>
+
+    <main class="content">
+      <section id="start" class="screen">
+        <div class="card">
+          <h2>Candidate Start Screen</h2>
+          <p class="muted">This is the first page of the interview session. The interviewer enters the candidate name, chooses the level, and starts the session timer.</p>
+          <div class="row two">
+            <div>
+              <label>Candidate name</label>
+              <input value="John Doe">
+            </div>
+            <div>
+              <label>Interview date</label>
+              <input value="2026-03-30 13:00">
+            </div>
+          </div>
+          <div class="row two" style="margin-top:12px;">
+            <div>
+              <label>Candidate level</label>
+              <select>
+                <option>Junior</option>
+                <option>Middle</option>
+                <option selected>Senior</option>
+                <option>Lead</option>
+                <option>Architect</option>
+              </select>
+            </div>
+            <div>
+              <label>Guide source</label>
+              <select>
+                <option selected>03-senior-guide.md</option>
+                <option>04-lead-guide.md</option>
+              </select>
+            </div>
+          </div>
+          <div class="row three" style="margin-top:16px;">
+            <div class="card">
+              <div class="muted">Expected duration</div>
+              <div style="font-size:22px;font-weight:700;">1.25–1.5h</div>
+            </div>
+            <div class="card">
+              <div class="muted">Mandatory areas</div>
+              <div style="font-size:22px;font-weight:700;">8</div>
+            </div>
+            <div class="card">
+              <div class="muted">Optional areas</div>
+              <div style="font-size:22px;font-weight:700;">2</div>
+            </div>
+          </div>
+          <div class="footer">
+            <div class="muted">Future: load last session draft if interviewer returns later.</div>
+            <button class="btn primary">Start interview</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="phase" class="screen" style="display:none;">
+        <div class="card">
+          <h2>Phase Navigation View</h2>
+          <p class="muted">After session start, the UI should move phase by phase using the selected guide. Interviewer can move forward, skip, or jump between phases if needed.</p>
+          <div>
+            <span class="chip">Phase 0 — Header</span>
+            <span class="chip">Phase 1 — Ice-breakers</span>
+            <span class="chip">Phase 2 — Technical</span>
+            <span class="chip">Phase 3 — Practical</span>
+            <span class="chip">Phase 4 — Behavioral</span>
+            <span class="chip">Phase 5 — Wrap-Up</span>
+            <span class="chip">Phase 6 — Assessment</span>
+          </div>
+        </div>
+
+        <div class="row two">
+          <div class="card">
+            <h3>Current phase</h3>
+            <div style="font-size:22px;font-weight:700;">Phase 2 — Technical Deep Dive</div>
+            <p class="muted">Area: <strong>Java Core</strong> | Obligation: Mandatory | Expected: Good | Time budget: 12 min</p>
+            <div class="footer">
+              <button class="btn">Previous phase</button>
+              <button class="btn">Skip optional block</button>
+              <button class="btn primary">Next phase</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Progress</h3>
+            <table class="table">
+              <tr><th>Block</th><th>Status</th><th>Notes</th></tr>
+              <tr><td>Ice-breakers</td><td class="status-good">Done</td><td>4/5 asked</td></tr>
+              <tr><td>Java Core</td><td class="status-warn">In progress</td><td>3 questions completed</td></tr>
+              <tr><td>Spring</td><td>Not started</td><td>—</td></tr>
+              <tr><td>Data Storages</td><td>Not started</td><td>—</td></tr>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="question" class="screen" style="display:none;">
+        <div class="card">
+          <h2>Question Capture Screen</h2>
+          <p class="muted">This is the main interviewer page: one question at a time, answer level, optional notes, skip, and move next.</p>
+
+          <div class="question">
+            <div class="muted">Senior → Java Core → Question 2 of 5</div>
+            <h3>Compare <code>synchronized</code>, <code>volatile</code>, and <code>AtomicInteger</code>. When do you use each?</h3>
+            <p class="muted">Source: <code>03-senior-guide.md</code></p>
+
+            <label>Answer level</label>
+            <div class="scale">
+              <span>1 — Zero</span>
+              <span>2 — Basic</span>
+              <span>3 — Entry</span>
+              <span>4 — Average</span>
+              <span style="border-color:#22c55e;color:#22c55e;">5 — Good</span>
+              <span>6 — Expert</span>
+            </div>
+
+            <div class="row two" style="margin-top:14px;">
+              <div>
+                <label>Status</label>
+                <select>
+                  <option selected>Completed</option>
+                  <option>Skipped</option>
+                  <option>Needs follow-up</option>
+                </select>
+              </div>
+              <div>
+                <label>Quick signal</label>
+                <select>
+                  <option>Strong</option>
+                  <option selected>Mixed</option>
+                  <option>Weak</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="margin-top:14px;">
+              <label>Optional interviewer comment</label>
+              <textarea>Good distinction between visibility and atomicity. Missed LongAdder and team-level review guidance.</textarea>
+            </div>
+
+            <div class="footer">
+              <button class="btn">Skip question</button>
+              <button class="btn">Save & next in block</button>
+              <button class="btn primary">Complete block</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="summary" class="screen" style="display:none;">
+        <div class="card">
+          <h2>End-of-Session Summary</h2>
+          <p class="muted">This should match the matrix/feedback style closely enough for interviewers to complete evaluation consistently and export it to a file named <code>candidate_name_date</code>.</p>
+
+          <table class="table">
+            <tr><th>Area</th><th>Score</th><th>Expected</th><th>Interviewer Notes</th></tr>
+            <tr><td>Java Core</td><td>5</td><td>5 (Good)</td><td>Strong concurrency basics, minor gaps in JVM details</td></tr>
+            <tr><td>Frameworks & Spring</td><td>4</td><td>5 (Good)</td><td>Good practical use, weaker on AOP internals</td></tr>
+            <tr><td>Data Storages</td><td>5</td><td>5 (Good)</td><td>Strong on CAP and indexing</td></tr>
+            <tr><td>Architecture & Design</td><td>5</td><td>5 (Good)</td><td>Clear trade-off reasoning</td></tr>
+          </table>
+
+          <div class="row three" style="margin-top:16px;">
+            <div class="card">
+              <div class="muted">Communication</div>
+              <div style="font-size:24px;font-weight:700;">4 / 5</div>
+            </div>
+            <div class="card">
+              <div class="muted">Problem-solving</div>
+              <div style="font-size:24px;font-weight:700;">5 / 5</div>
+            </div>
+            <div class="card">
+              <div class="muted">Culture fit</div>
+              <div style="font-size:24px;font-weight:700;">4 / 5</div>
+            </div>
+          </div>
+
+          <div class="row two" style="margin-top:16px;">
+            <div class="card">
+              <div class="muted">Recommendation</div>
+              <div style="font-size:24px;font-weight:700;">Hire as Senior</div>
+            </div>
+            <div class="card">
+              <div class="muted">Output file</div>
+              <div style="font-size:20px;font-weight:700;">john_doe_2026-03-30.json</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="source" class="screen" style="display:none;">
+        <div class="card">
+          <h2>Best Source Format for Questions</h2>
+          <table class="table">
+            <tr>
+              <th>Option</th>
+              <th>Pros</th>
+              <th>Cons</th>
+              <th>Recommendation</th>
+            </tr>
+            <tr>
+              <td>Markdown only</td>
+              <td>Already exists, easy for humans to edit</td>
+              <td>Harder to parse reliably, headings/format drift can break UI</td>
+              <td class="status-warn">Good short-term</td>
+            </tr>
+            <tr>
+              <td>Structured JSON/YAML generated from Markdown</td>
+              <td>Stable UI source, easy future updates, validation possible</td>
+              <td>Needs build/transform step</td>
+              <td class="status-good">Best option</td>
+            </tr>
+            <tr>
+              <td>Database only</td>
+              <td>Strong querying/filtering</td>
+              <td>Harder for non-dev editing and review</td>
+              <td class="status-warn">Useful later</td>
+            </tr>
+          </table>
+
+          <div class="card" style="margin-top:14px;">
+            <h3>Recommended architecture</h3>
+            <p><strong>Author in Markdown</strong> → <strong>transform to JSON</strong> → <strong>HTML app reads JSON</strong>.</p>
+            <p class="muted">That gives you easy human editing for future questions, while keeping the interactive tool stable.</p>
+            <pre style="white-space:pre-wrap;background:#0b1220;padding:12px;border-radius:12px;border:1px solid #334155;">guide.md
+  -> build script/parser
+  -> guides/senior.json
+  -> interview app renders phases/questions
+  -> interviewer completes session
+  -> app saves john_doe_2026-03-30.json</pre>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    function show(id) {
+      document.querySelectorAll('.screen').forEach(s => s.style.display = 'none');
+      document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).style.display = 'block';
+      const buttons = [...document.querySelectorAll('.nav button')];
+      const index = ['start','phase','question','summary','source'].indexOf(id);
+      if (index >= 0) buttons[index].classList.add('active');
+    }
+  </script>
+</body>
+</html>

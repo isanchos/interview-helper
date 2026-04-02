@@ -1,0 +1,25 @@
+{
+  "Junior": {
+    "Find All Duplicates in a List": "java-core",
+    "Write a Unit Test": "testing"
+  },
+  "Middle": {
+    "Coding with Java Streams": "java-core",
+    "Unit Test Writing": "testing",
+    "Debugging": "java-core"
+  },
+  "Senior": {
+    "REST API Design": "api-design",
+    "Concurrency Bug Fix": "java-core",
+    "SQL Query Optimisation": "data-storages"
+  },
+  "Lead": {
+    "System Design — Notification Service": "architecture-design",
+    "Prioritization Scenario — Tech Debt vs Features": "software-dev-processes",
+    "Code Review — Design Smell": "architecture-design"
+  },
+  "Architect": {
+    "System Design — Notification Platform at Scale": "architecture-design",
+    "Architecture Evaluation — Legacy Modernization": "architecture-design"
+  }
+}

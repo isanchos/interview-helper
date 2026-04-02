@@ -1,0 +1,10 @@
+{
+  "name": "interactive-interview-tool",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "generate": "node scripts/generate-guides.js",
+    "test": "node --test"
+  }
+}
